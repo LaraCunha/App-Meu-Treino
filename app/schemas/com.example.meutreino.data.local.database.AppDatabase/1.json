@@ -1,0 +1,1845 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 1,
+    "identityHash": "1ac6f45cdbabfbf8856a9fbde8669aca",
+    "entities": [
+      {
+        "tableName": "exercicios",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `nome` TEXT NOT NULL, `modalidade` TEXT NOT NULL, `equipamento` TEXT, `unilateral` INTEGER NOT NULL, `tipoCarga` TEXT NOT NULL, `regulagem` TEXT, `ativo` INTEGER NOT NULL)",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "nome",
+            "columnName": "nome",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "modalidade",
+            "columnName": "modalidade",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "equipamento",
+            "columnName": "equipamento",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "unilateral",
+            "columnName": "unilateral",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "tipoCarga",
+            "columnName": "tipoCarga",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "regulagem",
+            "columnName": "regulagem",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "ativo",
+            "columnName": "ativo",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_exercicios_modalidade",
+            "unique": false,
+            "columnNames": [
+              "modalidade"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_exercicios_modalidade` ON `${TABLE_NAME}` (`modalidade`)"
+          }
+        ]
+      },
+      {
+        "tableName": "grupos_musculares",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `nome` TEXT NOT NULL, `regiao` TEXT NOT NULL)",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "nome",
+            "columnName": "nome",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "regiao",
+            "columnName": "regiao",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_grupos_musculares_nome",
+            "unique": true,
+            "columnNames": [
+              "nome"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_grupos_musculares_nome` ON `${TABLE_NAME}` (`nome`)"
+          }
+        ]
+      },
+      {
+        "tableName": "exercicio_musculos",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`exercicioId` INTEGER NOT NULL, `grupoMuscularId` INTEGER NOT NULL, `principal` INTEGER NOT NULL, PRIMARY KEY(`exercicioId`, `grupoMuscularId`), FOREIGN KEY(`exercicioId`) REFERENCES `exercicios`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE , FOREIGN KEY(`grupoMuscularId`) REFERENCES `grupos_musculares`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT )",
+        "fields": [
+          {
+            "fieldPath": "exercicioId",
+            "columnName": "exercicioId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "grupoMuscularId",
+            "columnName": "grupoMuscularId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "principal",
+            "columnName": "principal",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "exercicioId",
+            "grupoMuscularId"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_exercicio_musculos_grupoMuscularId",
+            "unique": false,
+            "columnNames": [
+              "grupoMuscularId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_exercicio_musculos_grupoMuscularId` ON `${TABLE_NAME}` (`grupoMuscularId`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "exercicios",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "exercicioId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          },
+          {
+            "table": "grupos_musculares",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "grupoMuscularId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "fichas",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `nome` TEXT NOT NULL, `titulo` TEXT NOT NULL, `dataCriacao` TEXT NOT NULL, `ativa` INTEGER NOT NULL, `dataArquivamento` TEXT, `ordemExibicao` INTEGER NOT NULL)",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "nome",
+            "columnName": "nome",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "titulo",
+            "columnName": "titulo",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "dataCriacao",
+            "columnName": "dataCriacao",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "ativa",
+            "columnName": "ativa",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "dataArquivamento",
+            "columnName": "dataArquivamento",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "ordemExibicao",
+            "columnName": "ordemExibicao",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        }
+      },
+      {
+        "tableName": "ficha_exercicios",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `fichaId` INTEGER NOT NULL, `exercicioId` INTEGER NOT NULL, `seriesPlanejadas` INTEGER NOT NULL, `repeticoesMinimas` INTEGER, `repeticoesMaximas` INTEGER, `cargaPlanejada` REAL, `duracaoSegundos` INTEGER, `ordemExibicao` INTEGER NOT NULL, `observacoes` TEXT, FOREIGN KEY(`fichaId`) REFERENCES `fichas`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE , FOREIGN KEY(`exercicioId`) REFERENCES `exercicios`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "fichaId",
+            "columnName": "fichaId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "exercicioId",
+            "columnName": "exercicioId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "seriesPlanejadas",
+            "columnName": "seriesPlanejadas",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "repeticoesMinimas",
+            "columnName": "repeticoesMinimas",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "repeticoesMaximas",
+            "columnName": "repeticoesMaximas",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "cargaPlanejada",
+            "columnName": "cargaPlanejada",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "duracaoSegundos",
+            "columnName": "duracaoSegundos",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "ordemExibicao",
+            "columnName": "ordemExibicao",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "observacoes",
+            "columnName": "observacoes",
+            "affinity": "TEXT"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_ficha_exercicios_fichaId",
+            "unique": false,
+            "columnNames": [
+              "fichaId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_ficha_exercicios_fichaId` ON `${TABLE_NAME}` (`fichaId`)"
+          },
+          {
+            "name": "index_ficha_exercicios_exercicioId",
+            "unique": false,
+            "columnNames": [
+              "exercicioId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_ficha_exercicios_exercicioId` ON `${TABLE_NAME}` (`exercicioId`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "fichas",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "fichaId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          },
+          {
+            "table": "exercicios",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "exercicioId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "diario",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `data` TEXT NOT NULL, `humor` INTEGER, `motivacao` INTEGER, `disposicao` INTEGER, `cansaco` INTEGER, `estresse` INTEGER, `sonoMinutos` INTEGER, `qualidadeSono` INTEGER, `estadoSaude` TEXT, `faseCiclo` TEXT, `motivoDescanso` TEXT, `observacoesDescanso` TEXT)",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "data",
+            "columnName": "data",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "humor",
+            "columnName": "humor",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "motivacao",
+            "columnName": "motivacao",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "disposicao",
+            "columnName": "disposicao",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "cansaco",
+            "columnName": "cansaco",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "estresse",
+            "columnName": "estresse",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "sonoMinutos",
+            "columnName": "sonoMinutos",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "qualidadeSono",
+            "columnName": "qualidadeSono",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "estadoSaude",
+            "columnName": "estadoSaude",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "faseCiclo",
+            "columnName": "faseCiclo",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "motivoDescanso",
+            "columnName": "motivoDescanso",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "observacoesDescanso",
+            "columnName": "observacoesDescanso",
+            "affinity": "TEXT"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_diario_data",
+            "unique": true,
+            "columnNames": [
+              "data"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_diario_data` ON `${TABLE_NAME}` (`data`)"
+          }
+        ]
+      },
+      {
+        "tableName": "sessoes_treino",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `diarioId` INTEGER NOT NULL, `fichaId` INTEGER, `nomeFicha` TEXT, `tituloFicha` TEXT, `dataHoraInicio` TEXT NOT NULL, `duracaoMinutos` INTEGER, `status` TEXT NOT NULL, `motivoInterrupcao` TEXT, FOREIGN KEY(`diarioId`) REFERENCES `diario`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT , FOREIGN KEY(`fichaId`) REFERENCES `fichas`(`id`) ON UPDATE NO ACTION ON DELETE SET NULL )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "diarioId",
+            "columnName": "diarioId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "fichaId",
+            "columnName": "fichaId",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "nomeFicha",
+            "columnName": "nomeFicha",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "tituloFicha",
+            "columnName": "tituloFicha",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "dataHoraInicio",
+            "columnName": "dataHoraInicio",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "duracaoMinutos",
+            "columnName": "duracaoMinutos",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "status",
+            "columnName": "status",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "motivoInterrupcao",
+            "columnName": "motivoInterrupcao",
+            "affinity": "TEXT"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_sessoes_treino_diarioId",
+            "unique": false,
+            "columnNames": [
+              "diarioId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_sessoes_treino_diarioId` ON `${TABLE_NAME}` (`diarioId`)"
+          },
+          {
+            "name": "index_sessoes_treino_fichaId",
+            "unique": false,
+            "columnNames": [
+              "fichaId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_sessoes_treino_fichaId` ON `${TABLE_NAME}` (`fichaId`)"
+          },
+          {
+            "name": "index_sessoes_treino_dataHoraInicio",
+            "unique": false,
+            "columnNames": [
+              "dataHoraInicio"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_sessoes_treino_dataHoraInicio` ON `${TABLE_NAME}` (`dataHoraInicio`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "diario",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "diarioId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          },
+          {
+            "table": "fichas",
+            "onDelete": "SET NULL",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "fichaId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "exercicios_realizados",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `sessaoId` INTEGER NOT NULL, `exercicioId` INTEGER NOT NULL, `nomeExercicio` TEXT NOT NULL, `tipoCarga` TEXT NOT NULL, `unilateral` INTEGER NOT NULL, `ordemExibicao` INTEGER NOT NULL, `seriesPlanejadas` INTEGER, `repeticoesMinimas` INTEGER, `repeticoesMaximas` INTEGER, `cargaPlanejada` REAL, `duracaoPlanejadaSegundos` INTEGER, `concluido` INTEGER NOT NULL, `esforco` INTEGER, `observacoes` TEXT, FOREIGN KEY(`sessaoId`) REFERENCES `sessoes_treino`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE , FOREIGN KEY(`exercicioId`) REFERENCES `exercicios`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "sessaoId",
+            "columnName": "sessaoId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "exercicioId",
+            "columnName": "exercicioId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "nomeExercicio",
+            "columnName": "nomeExercicio",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "tipoCarga",
+            "columnName": "tipoCarga",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "unilateral",
+            "columnName": "unilateral",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "ordemExibicao",
+            "columnName": "ordemExibicao",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "seriesPlanejadas",
+            "columnName": "seriesPlanejadas",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "repeticoesMinimas",
+            "columnName": "repeticoesMinimas",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "repeticoesMaximas",
+            "columnName": "repeticoesMaximas",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "cargaPlanejada",
+            "columnName": "cargaPlanejada",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "duracaoPlanejadaSegundos",
+            "columnName": "duracaoPlanejadaSegundos",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "concluido",
+            "columnName": "concluido",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "esforco",
+            "columnName": "esforco",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "observacoes",
+            "columnName": "observacoes",
+            "affinity": "TEXT"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_exercicios_realizados_sessaoId",
+            "unique": false,
+            "columnNames": [
+              "sessaoId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_exercicios_realizados_sessaoId` ON `${TABLE_NAME}` (`sessaoId`)"
+          },
+          {
+            "name": "index_exercicios_realizados_exercicioId",
+            "unique": false,
+            "columnNames": [
+              "exercicioId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_exercicios_realizados_exercicioId` ON `${TABLE_NAME}` (`exercicioId`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "sessoes_treino",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "sessaoId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          },
+          {
+            "table": "exercicios",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "exercicioId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "series_realizadas",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `exercicioRealizadoId` INTEGER NOT NULL, `numeroSerie` INTEGER NOT NULL, `cargaKg` REAL, `repeticoes` INTEGER, `duracaoSegundos` INTEGER, `rir` INTEGER, `falhaMuscular` INTEGER, `tipoSerie` TEXT NOT NULL, `lado` TEXT NOT NULL, `concluida` INTEGER NOT NULL, FOREIGN KEY(`exercicioRealizadoId`) REFERENCES `exercicios_realizados`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "exercicioRealizadoId",
+            "columnName": "exercicioRealizadoId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "numeroSerie",
+            "columnName": "numeroSerie",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "cargaKg",
+            "columnName": "cargaKg",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "repeticoes",
+            "columnName": "repeticoes",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "duracaoSegundos",
+            "columnName": "duracaoSegundos",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "rir",
+            "columnName": "rir",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "falhaMuscular",
+            "columnName": "falhaMuscular",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "tipoSerie",
+            "columnName": "tipoSerie",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "lado",
+            "columnName": "lado",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "concluida",
+            "columnName": "concluida",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_series_realizadas_exercicioRealizadoId_numeroSerie_lado",
+            "unique": true,
+            "columnNames": [
+              "exercicioRealizadoId",
+              "numeroSerie",
+              "lado"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_series_realizadas_exercicioRealizadoId_numeroSerie_lado` ON `${TABLE_NAME}` (`exercicioRealizadoId`, `numeroSerie`, `lado`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "exercicios_realizados",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "exercicioRealizadoId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "avaliacoes_treino",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `sessaoId` INTEGER NOT NULL, `esforcoFisico` INTEGER, `esforcoRespiratorio` INTEGER, `satisfacao` INTEGER, `exercicioMaisDificilId` INTEGER, `motivoDificuldade` TEXT, `observacoes` TEXT, FOREIGN KEY(`sessaoId`) REFERENCES `sessoes_treino`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE , FOREIGN KEY(`exercicioMaisDificilId`) REFERENCES `exercicios_realizados`(`id`) ON UPDATE NO ACTION ON DELETE SET NULL )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "sessaoId",
+            "columnName": "sessaoId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "esforcoFisico",
+            "columnName": "esforcoFisico",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "esforcoRespiratorio",
+            "columnName": "esforcoRespiratorio",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "satisfacao",
+            "columnName": "satisfacao",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "exercicioMaisDificilId",
+            "columnName": "exercicioMaisDificilId",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "motivoDificuldade",
+            "columnName": "motivoDificuldade",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "observacoes",
+            "columnName": "observacoes",
+            "affinity": "TEXT"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_avaliacoes_treino_sessaoId",
+            "unique": true,
+            "columnNames": [
+              "sessaoId"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_avaliacoes_treino_sessaoId` ON `${TABLE_NAME}` (`sessaoId`)"
+          },
+          {
+            "name": "index_avaliacoes_treino_exercicioMaisDificilId",
+            "unique": false,
+            "columnNames": [
+              "exercicioMaisDificilId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_avaliacoes_treino_exercicioMaisDificilId` ON `${TABLE_NAME}` (`exercicioMaisDificilId`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "sessoes_treino",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "sessaoId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          },
+          {
+            "table": "exercicios_realizados",
+            "onDelete": "SET NULL",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "exercicioMaisDificilId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "registros_respiratorios",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `diarioId` INTEGER NOT NULL, `sessaoId` INTEGER, `momento` TEXT NOT NULL, `horario` TEXT, `faltaDeAr` INTEGER, `chiado` INTEGER, `tosse` INTEGER, `apertoNoPeito` INTEGER, `intensidadeSintomas` INTEGER, `usoBombinha` INTEGER, `horarioBombinha` TEXT, `recuperacaoMinutos` INTEGER, `condicaoAmbiental` TEXT, `observacoes` TEXT, FOREIGN KEY(`diarioId`) REFERENCES `diario`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT , FOREIGN KEY(`sessaoId`) REFERENCES `sessoes_treino`(`id`) ON UPDATE NO ACTION ON DELETE SET NULL )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "diarioId",
+            "columnName": "diarioId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "sessaoId",
+            "columnName": "sessaoId",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "momento",
+            "columnName": "momento",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "horario",
+            "columnName": "horario",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "faltaDeAr",
+            "columnName": "faltaDeAr",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "chiado",
+            "columnName": "chiado",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "tosse",
+            "columnName": "tosse",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "apertoNoPeito",
+            "columnName": "apertoNoPeito",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "intensidadeSintomas",
+            "columnName": "intensidadeSintomas",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "usoBombinha",
+            "columnName": "usoBombinha",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "horarioBombinha",
+            "columnName": "horarioBombinha",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "recuperacaoMinutos",
+            "columnName": "recuperacaoMinutos",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "condicaoAmbiental",
+            "columnName": "condicaoAmbiental",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "observacoes",
+            "columnName": "observacoes",
+            "affinity": "TEXT"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_registros_respiratorios_diarioId",
+            "unique": false,
+            "columnNames": [
+              "diarioId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_registros_respiratorios_diarioId` ON `${TABLE_NAME}` (`diarioId`)"
+          },
+          {
+            "name": "index_registros_respiratorios_sessaoId",
+            "unique": false,
+            "columnNames": [
+              "sessaoId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_registros_respiratorios_sessaoId` ON `${TABLE_NAME}` (`sessaoId`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "diario",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "diarioId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          },
+          {
+            "table": "sessoes_treino",
+            "onDelete": "SET NULL",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "sessaoId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "dores_musculares",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `diarioId` INTEGER NOT NULL, `grupoMuscularId` INTEGER NOT NULL, `exercicioRealizadoId` INTEGER, `lado` TEXT NOT NULL, `tipoDor` TEXT, `momentoInicio` TEXT, `dataInicio` TEXT NOT NULL, `dataFim` TEXT, `observacoes` TEXT, FOREIGN KEY(`diarioId`) REFERENCES `diario`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT , FOREIGN KEY(`grupoMuscularId`) REFERENCES `grupos_musculares`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT , FOREIGN KEY(`exercicioRealizadoId`) REFERENCES `exercicios_realizados`(`id`) ON UPDATE NO ACTION ON DELETE SET NULL )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "diarioId",
+            "columnName": "diarioId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "grupoMuscularId",
+            "columnName": "grupoMuscularId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "exercicioRealizadoId",
+            "columnName": "exercicioRealizadoId",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "lado",
+            "columnName": "lado",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "tipoDor",
+            "columnName": "tipoDor",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "momentoInicio",
+            "columnName": "momentoInicio",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "dataInicio",
+            "columnName": "dataInicio",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "dataFim",
+            "columnName": "dataFim",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "observacoes",
+            "columnName": "observacoes",
+            "affinity": "TEXT"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_dores_musculares_diarioId",
+            "unique": false,
+            "columnNames": [
+              "diarioId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_dores_musculares_diarioId` ON `${TABLE_NAME}` (`diarioId`)"
+          },
+          {
+            "name": "index_dores_musculares_grupoMuscularId",
+            "unique": false,
+            "columnNames": [
+              "grupoMuscularId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_dores_musculares_grupoMuscularId` ON `${TABLE_NAME}` (`grupoMuscularId`)"
+          },
+          {
+            "name": "index_dores_musculares_exercicioRealizadoId",
+            "unique": false,
+            "columnNames": [
+              "exercicioRealizadoId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_dores_musculares_exercicioRealizadoId` ON `${TABLE_NAME}` (`exercicioRealizadoId`)"
+          },
+          {
+            "name": "index_dores_musculares_dataInicio",
+            "unique": false,
+            "columnNames": [
+              "dataInicio"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_dores_musculares_dataInicio` ON `${TABLE_NAME}` (`dataInicio`)"
+          },
+          {
+            "name": "index_dores_musculares_dataFim",
+            "unique": false,
+            "columnNames": [
+              "dataFim"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_dores_musculares_dataFim` ON `${TABLE_NAME}` (`dataFim`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "diario",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "diarioId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          },
+          {
+            "table": "grupos_musculares",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "grupoMuscularId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          },
+          {
+            "table": "exercicios_realizados",
+            "onDelete": "SET NULL",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "exercicioRealizadoId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "evolucao_dor",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `dorMuscularId` INTEGER NOT NULL, `data` TEXT NOT NULL, `intensidade` INTEGER NOT NULL, `observacoes` TEXT, FOREIGN KEY(`dorMuscularId`) REFERENCES `dores_musculares`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "dorMuscularId",
+            "columnName": "dorMuscularId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "data",
+            "columnName": "data",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "intensidade",
+            "columnName": "intensidade",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "observacoes",
+            "columnName": "observacoes",
+            "affinity": "TEXT"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_evolucao_dor_dorMuscularId_data",
+            "unique": true,
+            "columnNames": [
+              "dorMuscularId",
+              "data"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_evolucao_dor_dorMuscularId_data` ON `${TABLE_NAME}` (`dorMuscularId`, `data`)"
+          },
+          {
+            "name": "index_evolucao_dor_data",
+            "unique": false,
+            "columnNames": [
+              "data"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_evolucao_dor_data` ON `${TABLE_NAME}` (`data`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "dores_musculares",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "dorMuscularId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "corridas",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `sessaoId` INTEGER NOT NULL, `modalidade` TEXT NOT NULL, `distanciaMetros` REAL, `esforcoFisico` INTEGER, `esforcoRespiratorio` INTEGER, `observacoes` TEXT, FOREIGN KEY(`sessaoId`) REFERENCES `sessoes_treino`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "sessaoId",
+            "columnName": "sessaoId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "modalidade",
+            "columnName": "modalidade",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "distanciaMetros",
+            "columnName": "distanciaMetros",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "esforcoFisico",
+            "columnName": "esforcoFisico",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "esforcoRespiratorio",
+            "columnName": "esforcoRespiratorio",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "observacoes",
+            "columnName": "observacoes",
+            "affinity": "TEXT"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_corridas_sessaoId",
+            "unique": false,
+            "columnNames": [
+              "sessaoId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_corridas_sessaoId` ON `${TABLE_NAME}` (`sessaoId`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "sessoes_treino",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "sessaoId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "intervalos_corrida",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `corridaId` INTEGER NOT NULL, `ordem` INTEGER NOT NULL, `tipo` TEXT NOT NULL, `duracaoPlanejadaSegundos` INTEGER, `velocidadePlanejadaKmh` REAL, `duracaoSegundos` INTEGER, `velocidadeKmh` REAL, `concluido` INTEGER NOT NULL, `observacoes` TEXT, FOREIGN KEY(`corridaId`) REFERENCES `corridas`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "corridaId",
+            "columnName": "corridaId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "ordem",
+            "columnName": "ordem",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "tipo",
+            "columnName": "tipo",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "duracaoPlanejadaSegundos",
+            "columnName": "duracaoPlanejadaSegundos",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "velocidadePlanejadaKmh",
+            "columnName": "velocidadePlanejadaKmh",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "duracaoSegundos",
+            "columnName": "duracaoSegundos",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "velocidadeKmh",
+            "columnName": "velocidadeKmh",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "concluido",
+            "columnName": "concluido",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "observacoes",
+            "columnName": "observacoes",
+            "affinity": "TEXT"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_intervalos_corrida_corridaId_ordem",
+            "unique": true,
+            "columnNames": [
+              "corridaId",
+              "ordem"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_intervalos_corrida_corridaId_ordem` ON `${TABLE_NAME}` (`corridaId`, `ordem`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "corridas",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "corridaId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "praticas_yoga",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `sessaoId` INTEGER NOT NULL, `modalidade` TEXT NOT NULL, `duracaoMinutos` INTEGER, `esforcoFisico` INTEGER, `esforcoRespiratorio` INTEGER, `flexibilidadePercebida` INTEGER, `equilibrioPercebido` INTEGER, `concentracao` INTEGER, `relaxamento` INTEGER, `observacoes` TEXT, FOREIGN KEY(`sessaoId`) REFERENCES `sessoes_treino`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "sessaoId",
+            "columnName": "sessaoId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "modalidade",
+            "columnName": "modalidade",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "duracaoMinutos",
+            "columnName": "duracaoMinutos",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "esforcoFisico",
+            "columnName": "esforcoFisico",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "esforcoRespiratorio",
+            "columnName": "esforcoRespiratorio",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "flexibilidadePercebida",
+            "columnName": "flexibilidadePercebida",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "equilibrioPercebido",
+            "columnName": "equilibrioPercebido",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "concentracao",
+            "columnName": "concentracao",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "relaxamento",
+            "columnName": "relaxamento",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "observacoes",
+            "columnName": "observacoes",
+            "affinity": "TEXT"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_praticas_yoga_sessaoId",
+            "unique": false,
+            "columnNames": [
+              "sessaoId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_praticas_yoga_sessaoId` ON `${TABLE_NAME}` (`sessaoId`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "sessoes_treino",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "sessaoId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "posturas_yoga",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `praticaYogaId` INTEGER NOT NULL, `exercicioId` INTEGER NOT NULL, `nomePostura` TEXT NOT NULL, `categoria` TEXT NOT NULL, `ordem` INTEGER NOT NULL, `repeticoesPlanejadas` INTEGER, `respiracoesPlanejadas` INTEGER, `repeticoesRealizadas` INTEGER, `respiracoesRealizadas` INTEGER, `duracaoSegundos` INTEGER, `lado` TEXT NOT NULL, `dificuldade` INTEGER, `desconforto` INTEGER, `adaptada` INTEGER, `concluida` INTEGER NOT NULL, `observacoes` TEXT, FOREIGN KEY(`praticaYogaId`) REFERENCES `praticas_yoga`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE , FOREIGN KEY(`exercicioId`) REFERENCES `exercicios`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "praticaYogaId",
+            "columnName": "praticaYogaId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "exercicioId",
+            "columnName": "exercicioId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "nomePostura",
+            "columnName": "nomePostura",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "categoria",
+            "columnName": "categoria",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "ordem",
+            "columnName": "ordem",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "repeticoesPlanejadas",
+            "columnName": "repeticoesPlanejadas",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "respiracoesPlanejadas",
+            "columnName": "respiracoesPlanejadas",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "repeticoesRealizadas",
+            "columnName": "repeticoesRealizadas",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "respiracoesRealizadas",
+            "columnName": "respiracoesRealizadas",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "duracaoSegundos",
+            "columnName": "duracaoSegundos",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "lado",
+            "columnName": "lado",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "dificuldade",
+            "columnName": "dificuldade",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "desconforto",
+            "columnName": "desconforto",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "adaptada",
+            "columnName": "adaptada",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "concluida",
+            "columnName": "concluida",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "observacoes",
+            "columnName": "observacoes",
+            "affinity": "TEXT"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_posturas_yoga_praticaYogaId",
+            "unique": false,
+            "columnNames": [
+              "praticaYogaId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_posturas_yoga_praticaYogaId` ON `${TABLE_NAME}` (`praticaYogaId`)"
+          },
+          {
+            "name": "index_posturas_yoga_exercicioId",
+            "unique": false,
+            "columnNames": [
+              "exercicioId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_posturas_yoga_exercicioId` ON `${TABLE_NAME}` (`exercicioId`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "praticas_yoga",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "praticaYogaId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          },
+          {
+            "table": "exercicios",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "exercicioId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "medidas_corporais",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `data` TEXT NOT NULL, `pesoKg` REAL, `cinturaCm` REAL, `abdomenCm` REAL, `quadrilCm` REAL, `bracoDireitoCm` REAL, `bracoEsquerdoCm` REAL, `coxaDireitaCm` REAL, `coxaEsquerdaCm` REAL, `panturrilhaDireitaCm` REAL, `panturrilhaEsquerdaCm` REAL, `observacoes` TEXT)",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "data",
+            "columnName": "data",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "pesoKg",
+            "columnName": "pesoKg",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "cinturaCm",
+            "columnName": "cinturaCm",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "abdomenCm",
+            "columnName": "abdomenCm",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "quadrilCm",
+            "columnName": "quadrilCm",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "bracoDireitoCm",
+            "columnName": "bracoDireitoCm",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "bracoEsquerdoCm",
+            "columnName": "bracoEsquerdoCm",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "coxaDireitaCm",
+            "columnName": "coxaDireitaCm",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "coxaEsquerdaCm",
+            "columnName": "coxaEsquerdaCm",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "panturrilhaDireitaCm",
+            "columnName": "panturrilhaDireitaCm",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "panturrilhaEsquerdaCm",
+            "columnName": "panturrilhaEsquerdaCm",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "observacoes",
+            "columnName": "observacoes",
+            "affinity": "TEXT"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_medidas_corporais_data",
+            "unique": true,
+            "columnNames": [
+              "data"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_medidas_corporais_data` ON `${TABLE_NAME}` (`data`)"
+          }
+        ]
+      },
+      {
+        "tableName": "metas",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `titulo` TEXT NOT NULL, `tipo` TEXT NOT NULL, `modalidade` TEXT NOT NULL, `valorObjetivo` REAL NOT NULL, `unidade` TEXT NOT NULL, `dataInicio` TEXT NOT NULL, `dataLimite` TEXT, `dataConclusao` TEXT, `status` TEXT NOT NULL, `observacoes` TEXT)",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "titulo",
+            "columnName": "titulo",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "tipo",
+            "columnName": "tipo",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "modalidade",
+            "columnName": "modalidade",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "valorObjetivo",
+            "columnName": "valorObjetivo",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "unidade",
+            "columnName": "unidade",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "dataInicio",
+            "columnName": "dataInicio",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "dataLimite",
+            "columnName": "dataLimite",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "dataConclusao",
+            "columnName": "dataConclusao",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "status",
+            "columnName": "status",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "observacoes",
+            "columnName": "observacoes",
+            "affinity": "TEXT"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_metas_tipo",
+            "unique": false,
+            "columnNames": [
+              "tipo"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_metas_tipo` ON `${TABLE_NAME}` (`tipo`)"
+          },
+          {
+            "name": "index_metas_status",
+            "unique": false,
+            "columnNames": [
+              "status"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_metas_status` ON `${TABLE_NAME}` (`status`)"
+          }
+        ]
+      }
+    ],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '1ac6f45cdbabfbf8856a9fbde8669aca')"
+    ]
+  }
+}
