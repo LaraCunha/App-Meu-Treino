@@ -92,6 +92,24 @@ interface FichaDao {
     fun contarFichasAtivas(): Flow<Int>
 
     // ========================================
+    // EXCLUSÃO DEFINITIVA
+    // ========================================
+
+    @Query("""
+        DELETE FROM fichas
+        WHERE id = :id
+        AND NOT EXISTS (
+            SELECT 1
+            FROM sessoes_treino
+            WHERE fichaId = :id
+            AND status = 'EM_ANDAMENTO'
+        )
+    """)
+    suspend fun excluirFicha(
+        id: Long
+    ): Int
+
+    // ========================================
     // EXERCÍCIOS DA FICHA
     // ========================================
 
@@ -176,14 +194,15 @@ interface FichaDao {
 
         val fichaId = inserirFicha(ficha)
 
-        val listaExercicios = exercicios.mapIndexed { index, item ->
+        val listaExercicios =
+            exercicios.mapIndexed { index, item ->
 
-            item.copy(
-                id = 0,
-                fichaId = fichaId,
-                ordemExibicao = index
-            )
-        }
+                item.copy(
+                    id = 0,
+                    fichaId = fichaId,
+                    ordemExibicao = index
+                )
+            }
 
         adicionarExercicios(listaExercicios)
 
@@ -206,14 +225,15 @@ interface FichaDao {
 
         removerTodosExercicios(ficha.id)
 
-        val listaExercicios = exercicios.mapIndexed { index, item ->
+        val listaExercicios =
+            exercicios.mapIndexed { index, item ->
 
-            item.copy(
-                id = 0,
-                fichaId = ficha.id,
-                ordemExibicao = index
-            )
-        }
+                item.copy(
+                    id = 0,
+                    fichaId = ficha.id,
+                    ordemExibicao = index
+                )
+            }
 
         adicionarExercicios(listaExercicios)
     }

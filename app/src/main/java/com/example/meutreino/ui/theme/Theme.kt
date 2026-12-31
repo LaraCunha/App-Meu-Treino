@@ -2,12 +2,15 @@ package com.example.meutreino.ui.theme
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.lightColorScheme
-
 import androidx.compose.runtime.Composable
+
+// ============================================
+// TEMA CLARO DO MEU TREINO
+// ============================================
 
 private val EsquemaCores = lightColorScheme(
 
-    // Cores primárias
+    // CORES PRIMÁRIAS
 
     primary = RoxoPrincipal,
 
@@ -15,29 +18,29 @@ private val EsquemaCores = lightColorScheme(
 
     primaryContainer = LilasPrincipal,
 
-    onPrimaryContainer = RoxoEscuro,
+    onPrimaryContainer = TextoPrincipal,
 
-    // Cores secundárias
+    // CORES SECUNDÁRIAS
 
     secondary = RoxoSecundario,
 
     onSecondary = TextoBranco,
 
-    secondaryContainer = LilasClaro,
+    secondaryContainer = LilasSelecionado,
 
-    onSecondaryContainer = RoxoEscuro,
+    onSecondaryContainer = TextoPrincipal,
 
-    // Cores terciárias
+    // CORES TERCIÁRIAS
 
-    tertiary = RoxoMedio,
+    tertiary = MusculacaoIcone,
 
     onTertiary = TextoBranco,
 
-    tertiaryContainer = LilasMedio,
+    tertiaryContainer = RosaPastel,
 
-    onTertiaryContainer = RoxoEscuro,
+    onTertiaryContainer = TextoPrincipal,
 
-    // Fundos
+    // FUNDOS
 
     background = FundoPrincipal,
 
@@ -53,19 +56,29 @@ private val EsquemaCores = lightColorScheme(
 
     surfaceTint = RoxoPrincipal,
 
+    // SUPERFÍCIES
+
+    surfaceBright = FundoCard,
+
+    surfaceDim = LilasBorda,
+
+    surfaceContainerLowest = FundoCard,
+
+    surfaceContainerLow = FundoCard,
+
     surfaceContainer = FundoSecundario,
 
-    surfaceContainerLow = LilasClaro,
+    surfaceContainerHigh = LilasClaro,
 
-    surfaceContainerHigh = LilasPrincipal,
+    surfaceContainerHighest = LilasPrincipal,
 
-    // Bordas
+    // BORDAS
 
     outline = RoxoClaro,
 
     outlineVariant = LilasBorda,
 
-    // Erros
+    // ERROS
 
     error = VermelhoErro,
 
@@ -73,8 +86,20 @@ private val EsquemaCores = lightColorScheme(
 
     errorContainer = VermelhoErroClaro,
 
-    onErrorContainer = VermelhoErro
+    onErrorContainer = VermelhoErro,
+
+    // MENSAGENS E CONTRASTES
+
+    inverseSurface = TextoPrincipal,
+
+    inverseOnSurface = TextoBranco,
+
+    inversePrimary = LilasMedio
 )
+
+// ============================================
+// APLICAÇÃO DO TEMA
+// ============================================
 
 @Composable
 fun MeuTreinoTheme(
@@ -82,9 +107,13 @@ fun MeuTreinoTheme(
 ) {
 
     MaterialTheme(
+
         colorScheme = EsquemaCores,
+
         typography = Typography,
+
         shapes = FormasApp,
+
         content = content
     )
 }

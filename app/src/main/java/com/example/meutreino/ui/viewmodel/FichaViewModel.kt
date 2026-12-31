@@ -27,6 +27,10 @@ class FichaViewModel(
     private val exercicioRepository =
         container.exercicioRepository
 
+    // ========================================
+    // LISTAGENS
+    // ========================================
+
     val fichasAtivas = fichaRepository
         .listarFichasAtivas()
         .stateIn(
@@ -50,6 +54,10 @@ class FichaViewModel(
             SharingStarted.WhileSubscribed(5000),
             emptyList()
         )
+
+    // ========================================
+    // ESTADOS
+    // ========================================
 
     var formularioAberto by mutableStateOf(false)
         private set
@@ -91,15 +99,17 @@ class FichaViewModel(
         limparFormulario()
 
         modalidade = modalidadeInicial
-
         formularioAberto = true
     }
 
-    fun alterarModalidade(novaModalidade: String) {
+    fun alterarModalidade(
+        novaModalidade: String
+    ) {
 
         if (exerciciosSelecionados.isNotEmpty()) {
 
-            erro = "Remova os exercícios antes de trocar a modalidade."
+            erro =
+                "Remova os exercícios antes de trocar a modalidade."
 
             return
         }
@@ -121,6 +131,7 @@ class FichaViewModel(
         viewModelScope.launch {
 
             salvando = true
+            erro = null
 
             try {
 
@@ -138,7 +149,6 @@ class FichaViewModel(
                     }
 
                     ExercicioFormulario(
-
                         exercicio = exercicio,
 
                         series =
@@ -156,12 +166,15 @@ class FichaViewModel(
                             item.cargaPlanejada
                                 ?.toString().orEmpty(),
 
-                        respiracoes =
-                            item.respiracoesPlanejadas
-                                ?.toString().orEmpty(),
-
                         duracaoOriginal =
                             item.duracaoSegundos,
+
+                        respiracoesOriginais =
+                            if (duplicar) {
+                                null
+                            } else {
+                                item.respiracoesPlanejadas
+                            },
 
                         observacoes =
                             item.observacoes.orEmpty()
@@ -193,7 +206,8 @@ class FichaViewModel(
 
             } catch (e: Exception) {
 
-                erro = e.message ?: "Erro ao carregar ficha."
+                erro = e.message
+                    ?: "Erro ao carregar ficha."
 
             } finally {
 
@@ -206,13 +220,14 @@ class FichaViewModel(
     // EXERCÍCIOS E POSTURAS
     // ========================================
 
-    fun adicionarExercicio(exercicio: Exercicio) {
+    fun adicionarExercicio(
+        exercicio: Exercicio
+    ) {
 
         if (exercicio.modalidade != modalidade) return
 
         exerciciosSelecionados =
             exerciciosSelecionados + ExercicioFormulario(
-
                 exercicio = exercicio,
 
                 series = if (modalidade == "YOGA") {
@@ -223,10 +238,14 @@ class FichaViewModel(
             )
     }
 
-    fun removerExercicio(indice: Int) {
+    fun removerExercicio(
+        indice: Int
+    ) {
 
         exerciciosSelecionados =
-            exerciciosSelecionados.filterIndexed { index, _ ->
+            exerciciosSelecionados.filterIndexed {
+                    index, _ ->
+
                 index != indice
             }
     }
@@ -237,13 +256,15 @@ class FichaViewModel(
     ) {
 
         exerciciosSelecionados =
-            exerciciosSelecionados.mapIndexed { index, atual ->
+            exerciciosSelecionados.mapIndexed {
+                    index, atual ->
+
                 if (index == indice) item else atual
             }
     }
 
     // ========================================
-    // SALVAR
+    // SALVAR FICHA
     // ========================================
 
     fun salvarFicha() {
@@ -260,19 +281,12 @@ class FichaViewModel(
                 val atual = fichaEmEdicao
 
                 val ficha = atual?.copy(
-
                     nome = nomeFicha.trim(),
-
                     titulo = tituloFicha.trim(),
-
                     modalidade = modalidade
-
                 ) ?: Ficha(
-
                     nome = nomeFicha.trim(),
-
                     titulo = tituloFicha.trim(),
-
                     modalidade = modalidade,
 
                     ordemExibicao =
@@ -320,7 +334,8 @@ class FichaViewModel(
 
             } catch (e: Exception) {
 
-                erro = e.message ?: "Erro ao salvar ficha."
+                erro = e.message
+                    ?: "Erro ao salvar ficha."
 
             } finally {
 
@@ -330,7 +345,7 @@ class FichaViewModel(
     }
 
     // ========================================
-    // ARQUIVAMENTO
+    // ARQUIVAR
     // ========================================
 
     fun arquivarFicha(id: Long) {
@@ -341,6 +356,10 @@ class FichaViewModel(
         }
     }
 
+    // ========================================
+    // RECUPERAR
+    // ========================================
+
     fun reativarFicha(id: Long) {
 
         executarAcao("Ficha recuperada!") {
@@ -348,6 +367,24 @@ class FichaViewModel(
             fichaRepository.reativarFicha(id)
         }
     }
+
+    // ========================================
+    // EXCLUIR
+    // ========================================
+
+    fun excluirFicha(id: Long) {
+
+        executarAcao(
+            "Ficha excluída! Histórico preservado."
+        ) {
+
+            fichaRepository.excluirFicha(id)
+        }
+    }
+
+    // ========================================
+    // EXECUÇÃO DE AÇÕES
+    // ========================================
 
     private fun executarAcao(
         sucesso: String,
@@ -359,6 +396,7 @@ class FichaViewModel(
         viewModelScope.launch {
 
             salvando = true
+            erro = null
 
             try {
 
@@ -372,7 +410,8 @@ class FichaViewModel(
 
             } catch (e: Exception) {
 
-                erro = e.message ?: "Erro ao realizar operação."
+                erro = e.message
+                    ?: "Erro ao realizar operação."
 
             } finally {
 
@@ -380,6 +419,10 @@ class FichaViewModel(
             }
         }
     }
+
+    // ========================================
+    // LIMPEZA DE ESTADOS
+    // ========================================
 
     fun fecharFormulario() {
 
@@ -401,10 +444,15 @@ class FichaViewModel(
     private fun limparFormulario() {
 
         fichaEmEdicao = null
+
         nomeFicha = ""
+
         tituloFicha = ""
+
         modalidade = "MUSCULACAO"
+
         exerciciosSelecionados = emptyList()
+
         erro = null
     }
 }
@@ -425,9 +473,9 @@ data class ExercicioFormulario(
 
     val carga: String = "",
 
-    val respiracoes: String = "",
-
     val duracaoOriginal: Int? = null,
+
+    val respiracoesOriginais: Int? = null,
 
     val observacoes: String = ""
 
@@ -445,7 +493,9 @@ data class ExercicioFormulario(
 
             if (valor.isBlank()) return null
 
-            return requireNotNull(valor.toIntOrNull()) {
+            return requireNotNull(
+                valor.toIntOrNull()
+            ) {
                 "${exercicio.nome}: $campo inválido."
             }
         }
@@ -471,7 +521,8 @@ data class ExercicioFormulario(
             } else {
 
                 requireNotNull(
-                    carga.replace(",", ".").toDoubleOrNull()
+                    carga.replace(",", ".")
+                        .toDoubleOrNull()
                 ) {
                     "Carga inválida em ${exercicio.nome}."
                 }
@@ -506,19 +557,10 @@ data class ExercicioFormulario(
 
             cargaPlanejada = cargaConvertida,
 
-            respiracoesPlanejadas = if (yoga) {
-
-                inteiroOpcional(
-                    respiracoes,
-                    "respirações"
-                )
-
-            } else {
-
-                null
-            },
-
             duracaoSegundos = duracaoOriginal,
+
+            respiracoesPlanejadas =
+                respiracoesOriginais,
 
             ordemExibicao = ordem,
 

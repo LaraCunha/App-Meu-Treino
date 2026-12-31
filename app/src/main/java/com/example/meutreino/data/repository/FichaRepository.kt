@@ -7,13 +7,16 @@ import com.example.meutreino.data.local.entity.Ficha
 import com.example.meutreino.data.local.entity.FichaExercicio
 
 import kotlinx.coroutines.flow.Flow
-
 import java.time.LocalDate
 
 class FichaRepository(
     private val fichaDao: FichaDao,
     private val exercicioDao: ExercicioDao
 ) {
+
+    // ========================================
+    // CONSULTAS
+    // ========================================
 
     fun listarFichasAtivas(): Flow<List<Ficha>> {
         return fichaDao.listarFichasAtivas()
@@ -26,14 +29,12 @@ class FichaRepository(
     fun observarFichaPorId(
         id: Long
     ): Flow<Ficha?> {
-
         return fichaDao.observarFichaPorId(id)
     }
 
     suspend fun buscarFichaPorId(
         id: Long
     ): Ficha? {
-
         return fichaDao.buscarFichaPorId(id)
     }
 
@@ -44,21 +45,18 @@ class FichaRepository(
     fun listarExerciciosDaFicha(
         fichaId: Long
     ): Flow<List<FichaExercicio>> {
-
         return fichaDao.listarExerciciosDaFicha(fichaId)
     }
 
     suspend fun buscarExerciciosDaFicha(
         fichaId: Long
     ): List<FichaExercicio> {
-
         return fichaDao.buscarExerciciosDaFicha(fichaId)
     }
 
     fun contarExerciciosDaFicha(
         fichaId: Long
     ): Flow<Int> {
-
         return fichaDao.contarExerciciosDaFicha(fichaId)
     }
 
@@ -79,7 +77,6 @@ class FichaRepository(
         )
 
         return fichaDao.inserirFichaCompleta(
-
             ficha = ficha.copy(
                 id = 0,
                 nome = ficha.nome.trim(),
@@ -87,7 +84,6 @@ class FichaRepository(
                 ativa = true,
                 dataArquivamento = null
             ),
-
             exercicios = exercicios
         )
     }
@@ -113,12 +109,10 @@ class FichaRepository(
         )
 
         fichaDao.atualizarFichaCompleta(
-
             ficha = ficha.copy(
                 nome = ficha.nome.trim(),
                 titulo = ficha.titulo.trim()
             ),
-
             exercicios = exercicios
         )
     }
@@ -147,8 +141,10 @@ class FichaRepository(
             "Informe o título da ficha."
         }
 
-        val exercicios = fichaDao
-            .buscarExerciciosDaFicha(fichaOriginalId)
+        val exercicios =
+            fichaDao.buscarExerciciosDaFicha(
+                fichaOriginalId
+            )
 
         validarExercicios(
             exercicios,
@@ -192,6 +188,38 @@ class FichaRepository(
     }
 
     // ========================================
+    // EXCLUSÃO DEFINITIVA
+    // ========================================
+
+    suspend fun excluirFicha(
+        fichaId: Long
+    ) {
+
+        require(fichaId > 0) {
+            "Ficha inválida."
+        }
+
+        val quantidadeExcluida =
+            fichaDao.excluirFicha(fichaId)
+
+        if (quantidadeExcluida == 0) {
+
+            val ficha =
+                fichaDao.buscarFichaPorId(fichaId)
+
+            if (ficha == null) {
+                error("Ficha não encontrada.")
+            }
+
+            error(
+                "Existe um treino em andamento " +
+                        "vinculado a esta ficha. " +
+                        "Encerre o treino antes de excluí-la."
+            )
+        }
+    }
+
+    // ========================================
     // VALIDAÇÕES
     // ========================================
 
@@ -221,7 +249,6 @@ class FichaRepository(
     ) {
 
         require(exercicios.isNotEmpty()) {
-
             if (modalidade == "YOGA") {
                 "Adicione pelo menos uma postura."
             } else {
@@ -281,13 +308,6 @@ class FichaRepository(
 
                 require(it >= 0 && it.isFinite()) {
                     "Carga inválida."
-                }
-            }
-
-            item.respiracoesPlanejadas?.let {
-
-                require(it > 0) {
-                    "A quantidade de respirações deve ser positiva."
                 }
             }
 

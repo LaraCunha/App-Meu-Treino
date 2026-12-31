@@ -36,7 +36,11 @@ fun BarraNavegacao(
         )
 
         NavigationBar(
+
             containerColor = FundoNavegacao,
+
+            contentColor = TextoSecundario,
+
             tonalElevation = 0.dp
         ) {
 
@@ -72,8 +76,10 @@ fun BarraNavegacao(
 
                         Icon(
                             imageVector = item.icone,
+
                             contentDescription = null,
-                            modifier = Modifier.size(26.dp)
+
+                            modifier = Modifier.size(25.dp)
                         )
                     },
 
@@ -86,10 +92,12 @@ fun BarraNavegacao(
                                 .labelMedium,
 
                             fontWeight = if (selecionado) {
-                                FontWeight.Bold
+                                FontWeight.SemiBold
                             } else {
                                 FontWeight.Medium
-                            }
+                            },
+
+                            maxLines = 1
                         )
                     },
 
@@ -103,9 +111,9 @@ fun BarraNavegacao(
 
                         indicatorColor = LilasSelecionado,
 
-                        unselectedIconColor = RoxoEscuro,
+                        unselectedIconColor = TextoSecundario,
 
-                        unselectedTextColor = RoxoEscuro
+                        unselectedTextColor = TextoSecundario
                     )
                 )
             }

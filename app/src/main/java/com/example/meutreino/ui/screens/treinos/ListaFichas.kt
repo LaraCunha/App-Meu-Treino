@@ -5,13 +5,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.Archive
-import androidx.compose.material.icons.outlined.ContentCopy
-import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.material.icons.outlined.FitnessCenter
-import androidx.compose.material.icons.outlined.MoreVert
-import androidx.compose.material.icons.outlined.Unarchive
+import androidx.compose.material.icons.outlined.*
 
 import androidx.compose.material3.*
 
@@ -49,6 +43,10 @@ fun ListaFichas(
         mutableStateOf<Ficha?>(null)
     }
 
+    var fichaParaExcluir by remember {
+        mutableStateOf<Ficha?>(null)
+    }
+
     val lista = if (mostrarArquivadas) {
         arquivadas
     } else {
@@ -56,7 +54,6 @@ fun ListaFichas(
     }
 
     LazyColumn(
-
         modifier = modifier.fillMaxSize(),
 
         contentPadding = PaddingValues(
@@ -68,26 +65,29 @@ fun ListaFichas(
             Arrangement.spacedBy(14.dp)
     ) {
 
+        // ====================================
+        // NOVA FICHA
+        // ====================================
+
         item {
 
             BotaoPrincipal(
-
                 texto = "Nova ficha",
-
                 icone = Icons.Outlined.Add,
-
                 habilitado = !vm.salvando,
-
                 onClick = {
                     vm.novaFicha()
                 }
             )
         }
 
+        // ====================================
+        // CABEÇALHO
+        // ====================================
+
         item {
 
             Row(
-
                 modifier = Modifier.fillMaxWidth(),
 
                 verticalAlignment =
@@ -104,14 +104,16 @@ fun ListaFichas(
                         "Minhas fichas"
                     },
 
-                    style = MaterialTheme.typography.titleLarge,
+                    style = MaterialTheme
+                        .typography.titleLarge,
 
                     color = TextoPrincipal
                 )
 
                 TextButton(
                     onClick = {
-                        mostrarArquivadas = !mostrarArquivadas
+                        mostrarArquivadas =
+                            !mostrarArquivadas
                     }
                 ) {
 
@@ -126,12 +128,15 @@ fun ListaFichas(
             }
         }
 
+        // ====================================
+        // ESTADO VAZIO
+        // ====================================
+
         if (lista.isEmpty()) {
 
             item {
 
                 EstadoVazio(
-
                     titulo = if (mostrarArquivadas) {
                         "Nenhuma ficha arquivada"
                     } else {
@@ -150,14 +155,19 @@ fun ListaFichas(
 
         } else {
 
+            // ====================================
+            // LISTAGEM
+            // ====================================
+
             items(
                 items = lista,
                 key = { it.id }
             ) { ficha ->
 
                 CardFicha(
-
                     ficha = ficha,
+
+                    habilitado = !vm.salvando,
 
                     aoEditar = {
                         vm.abrirFicha(ficha)
@@ -176,11 +186,19 @@ fun ListaFichas(
 
                     aoReativar = {
                         vm.reativarFicha(ficha.id)
+                    },
+
+                    aoExcluir = {
+                        fichaParaExcluir = ficha
                     }
                 )
             }
         }
     }
+
+    // ========================================
+    // CONFIRMAÇÃO DE ARQUIVAMENTO
+    // ========================================
 
     fichaParaArquivar?.let { ficha ->
 
@@ -194,6 +212,15 @@ fun ListaFichas(
 
             shape = FormatoModal,
 
+            icon = {
+                Icon(
+                    imageVector = Icons.Outlined.Archive,
+                    contentDescription = null,
+                    tint = RoxoPrincipal,
+                    modifier = Modifier.size(32.dp)
+                )
+            },
+
             title = {
                 Text("Arquivar ficha ${ficha.nome}?")
             },
@@ -202,21 +229,21 @@ fun ListaFichas(
 
                 Text(
                     "A ficha será removida da tela inicial. " +
-                            "Seu histórico de treinos será preservado."
+                            "Você poderá recuperá-la quando quiser. " +
+                            "Seu histórico será preservado."
                 )
             },
 
             confirmButton = {
 
                 TextButton(
+                    enabled = !vm.salvando,
+
                     onClick = {
-
                         vm.arquivarFicha(ficha.id)
-
                         fichaParaArquivar = null
                     }
                 ) {
-
                     Text("Arquivar")
                 }
             },
@@ -228,8 +255,171 @@ fun ListaFichas(
                         fichaParaArquivar = null
                     }
                 ) {
-
                     Text("Cancelar")
+                }
+            }
+        )
+    }
+
+    // ========================================
+    // CONFIRMAÇÃO DE EXCLUSÃO
+    // ========================================
+
+    fichaParaExcluir?.let { ficha ->
+
+        AlertDialog(
+
+            onDismissRequest = {
+                fichaParaExcluir = null
+            },
+
+            containerColor = FundoCard,
+
+            shape = FormatoModal,
+
+            icon = {
+
+                Icon(
+                    imageVector =
+                        Icons.Outlined.DeleteOutline,
+
+                    contentDescription = null,
+
+                    tint = VermelhoErro,
+
+                    modifier = Modifier.size(34.dp)
+                )
+            },
+
+            title = {
+
+                Text(
+                    text = "Excluir ficha ${ficha.nome}?",
+                    color = TextoPrincipal
+                )
+            },
+
+            text = {
+
+                Column(
+                    verticalArrangement =
+                        Arrangement.spacedBy(12.dp)
+                ) {
+
+                    Text(
+                        text = ficha.titulo,
+
+                        style = MaterialTheme
+                            .typography.titleMedium,
+
+                        color = TextoPrincipal
+                    )
+
+                    Text(
+                        text =
+                            "A ficha e seu planejamento " +
+                                    "serão excluídos permanentemente.",
+
+                        color = TextoSecundario
+                    )
+
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+
+                        shape = FormatoCampo,
+
+                        color = LilasPrincipal
+                    ) {
+
+                        Row(
+                            modifier = Modifier.padding(12.dp),
+
+                            verticalAlignment =
+                                Alignment.CenterVertically,
+
+                            horizontalArrangement =
+                                Arrangement.spacedBy(10.dp)
+                        ) {
+
+                            Icon(
+                                imageVector =
+                                    Icons.Outlined.History,
+
+                                contentDescription = null,
+
+                                tint = RoxoPrincipal
+                            )
+
+                            Text(
+                                text =
+                                    "Seus treinos realizados " +
+                                            "e seu histórico serão preservados.",
+
+                                style = MaterialTheme
+                                    .typography.bodyMedium,
+
+                                color = RoxoEscuro
+                            )
+                        }
+                    }
+
+                    Text(
+                        text =
+                            "Essa ação não poderá ser desfeita.",
+
+                        style = MaterialTheme
+                            .typography.bodySmall,
+
+                        color = VermelhoErro
+                    )
+                }
+            },
+
+            confirmButton = {
+
+                Button(
+                    enabled = !vm.salvando,
+
+                    onClick = {
+                        vm.excluirFicha(ficha.id)
+                        fichaParaExcluir = null
+                    },
+
+                    shape = FormatoBotao,
+
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = VermelhoErro,
+                        contentColor = TextoBranco
+                    )
+                ) {
+
+                    Icon(
+                        imageVector =
+                            Icons.Outlined.DeleteOutline,
+
+                        contentDescription = null,
+
+                        modifier = Modifier.size(18.dp)
+                    )
+
+                    Spacer(Modifier.width(6.dp))
+
+                    Text("Excluir")
+                }
+            },
+
+            dismissButton = {
+
+                TextButton(
+                    onClick = {
+                        fichaParaExcluir = null
+                    }
+                ) {
+
+                    Text(
+                        text = "Cancelar",
+                        color = RoxoPrincipal
+                    )
                 }
             }
         )
@@ -243,10 +433,12 @@ fun ListaFichas(
 @Composable
 private fun CardFicha(
     ficha: Ficha,
+    habilitado: Boolean,
     aoEditar: () -> Unit,
     aoDuplicar: () -> Unit,
     aoArquivar: () -> Unit,
-    aoReativar: () -> Unit
+    aoReativar: () -> Unit,
+    aoExcluir: () -> Unit
 ) {
 
     var menuAberto by remember {
@@ -256,10 +448,10 @@ private fun CardFicha(
     CardApp {
 
         Row(
-
             modifier = Modifier.fillMaxWidth(),
 
-            verticalAlignment = Alignment.CenterVertically
+            verticalAlignment =
+                Alignment.CenterVertically
         ) {
 
             Surface(
@@ -281,8 +473,11 @@ private fun CardFicha(
 
                     Text(
                         text = ficha.nome,
+
                         color = RoxoPrincipal,
-                        style = MaterialTheme.typography.titleLarge
+
+                        style = MaterialTheme
+                            .typography.titleLarge
                     )
                 }
             }
@@ -296,26 +491,32 @@ private fun CardFicha(
 
                 color = TextoPrincipal,
 
-                style = MaterialTheme.typography.titleMedium
+                style = MaterialTheme
+                    .typography.titleMedium
             )
 
             Box {
 
                 IconButton(
+                    enabled = habilitado,
+
                     onClick = {
                         menuAberto = true
                     }
                 ) {
 
                     Icon(
-                        imageVector = Icons.Outlined.MoreVert,
-                        contentDescription = "Opções",
+                        imageVector =
+                            Icons.Outlined.MoreVert,
+
+                        contentDescription =
+                            "Opções da ficha ${ficha.nome}",
+
                         tint = RoxoPrincipal
                     )
                 }
 
                 DropdownMenu(
-
                     expanded = menuAberto,
 
                     onDismissRequest = {
@@ -324,6 +525,8 @@ private fun CardFicha(
 
                     containerColor = FundoCard
                 ) {
+
+                    // EDITAR
 
                     if (ficha.ativa) {
 
@@ -336,7 +539,8 @@ private fun CardFicha(
                             leadingIcon = {
                                 Icon(
                                     Icons.Outlined.Edit,
-                                    contentDescription = null
+                                    contentDescription = null,
+                                    tint = RoxoPrincipal
                                 )
                             },
 
@@ -347,6 +551,8 @@ private fun CardFicha(
                         )
                     }
 
+                    // DUPLICAR
+
                     DropdownMenuItem(
 
                         text = {
@@ -356,7 +562,8 @@ private fun CardFicha(
                         leadingIcon = {
                             Icon(
                                 Icons.Outlined.ContentCopy,
-                                contentDescription = null
+                                contentDescription = null,
+                                tint = RoxoPrincipal
                             )
                         },
 
@@ -365,6 +572,8 @@ private fun CardFicha(
                             aoDuplicar()
                         }
                     )
+
+                    // ARQUIVAR OU RECUPERAR
 
                     if (ficha.ativa) {
 
@@ -377,7 +586,8 @@ private fun CardFicha(
                             leadingIcon = {
                                 Icon(
                                     Icons.Outlined.Archive,
-                                    contentDescription = null
+                                    contentDescription = null,
+                                    tint = RoxoPrincipal
                                 )
                             },
 
@@ -398,7 +608,8 @@ private fun CardFicha(
                             leadingIcon = {
                                 Icon(
                                     Icons.Outlined.Unarchive,
-                                    contentDescription = null
+                                    contentDescription = null,
+                                    tint = RoxoPrincipal
                                 )
                             },
 
@@ -408,6 +619,35 @@ private fun CardFicha(
                             }
                         )
                     }
+
+                    HorizontalDivider(
+                        color = LilasBorda
+                    )
+
+                    // EXCLUIR
+
+                    DropdownMenuItem(
+
+                        text = {
+                            Text(
+                                text = "Excluir",
+                                color = VermelhoErro
+                            )
+                        },
+
+                        leadingIcon = {
+                            Icon(
+                                Icons.Outlined.DeleteOutline,
+                                contentDescription = null,
+                                tint = VermelhoErro
+                            )
+                        },
+
+                        onClick = {
+                            menuAberto = false
+                            aoExcluir()
+                        }
+                    )
                 }
             }
         }

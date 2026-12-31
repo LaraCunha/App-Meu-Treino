@@ -34,11 +34,9 @@ import kotlin.math.roundToInt
 
 @Composable
 fun ExecucaoYogaScreen(
-
     container: AppContainer,
     sessaoId: Long,
     onVoltar: () -> Unit
-
 ) {
 
     val vm: YogaViewModel = viewModel(
@@ -55,6 +53,10 @@ fun ExecucaoYogaScreen(
     }
 
     val dados = vm.dados
+
+    // ========================================
+    // CARREGAMENTO
+    // ========================================
 
     if (dados == null) {
 
@@ -103,7 +105,7 @@ fun ExecucaoYogaScreen(
 
     val total = dados.posturas.size
 
-    val completa = feitas == total
+    val completa = feitas == total && total > 0
 
     BackHandler {
 
@@ -111,42 +113,36 @@ fun ExecucaoYogaScreen(
 
             confirmar = false
 
-        } else {
+        } else if (!vm.saindo) {
 
             vm.sair(false)
         }
     }
 
     Column(
-
         modifier = Modifier
             .fillMaxSize()
             .imePadding()
             .padding(horizontal = 20.dp)
-
     ) {
 
-        // ========================================
+        // ====================================
         // CABEÇALHO
-        // ========================================
+        // ====================================
 
         Row(
-
             modifier = Modifier.fillMaxWidth(),
 
             verticalAlignment =
                 Alignment.CenterVertically
-
         ) {
 
             IconButton(
-
                 onClick = {
                     vm.sair(false)
                 },
 
                 enabled = !vm.saindo
-
             ) {
 
                 Icon(
@@ -157,19 +153,17 @@ fun ExecucaoYogaScreen(
             }
 
             Text(
-
                 text = "Yoga Ashtanga",
 
                 modifier = Modifier.weight(1f),
 
-                style = MaterialTheme.typography
-                    .headlineSmall,
+                style = MaterialTheme
+                    .typography.headlineSmall,
 
                 color = TextoPrincipal
             )
 
             Icon(
-
                 imageVector =
                     Icons.Outlined.SelfImprovement,
 
@@ -183,12 +177,11 @@ fun ExecucaoYogaScreen(
 
         Spacer(Modifier.height(12.dp))
 
-        // ========================================
-        // PROGRESSO DA PRÁTICA
-        // ========================================
+        // ====================================
+        // PROGRESSO
+        // ====================================
 
         Card(
-
             modifier = Modifier.fillMaxWidth(),
 
             shape = FormatoCardDestaque,
@@ -196,23 +189,19 @@ fun ExecucaoYogaScreen(
             colors = CardDefaults.cardColors(
                 containerColor = LilasPrincipal
             )
-
         ) {
 
             Column(
-
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(18.dp)
-
             ) {
 
                 Text(
-
                     text = dados.titulo,
 
-                    style = MaterialTheme.typography
-                        .titleLarge,
+                    style = MaterialTheme
+                        .typography.titleLarge,
 
                     color = TextoPrincipal
                 )
@@ -220,28 +209,24 @@ fun ExecucaoYogaScreen(
                 Spacer(Modifier.height(10.dp))
 
                 Row(
-
                     modifier = Modifier.fillMaxWidth(),
 
                     verticalAlignment =
                         Alignment.CenterVertically
-
                 ) {
 
                     Text(
-
                         text = "$feitas de $total posturas",
 
                         modifier = Modifier.weight(1f),
 
                         color = RoxoPrincipal,
 
-                        style = MaterialTheme.typography
-                            .titleMedium
+                        style = MaterialTheme
+                            .typography.titleMedium
                     )
 
                     Text(
-
                         text = when {
 
                             vm.erro != null ->
@@ -256,8 +241,8 @@ fun ExecucaoYogaScreen(
 
                         color = TextoSecundario,
 
-                        style = MaterialTheme.typography
-                            .bodySmall
+                        style = MaterialTheme
+                            .typography.bodySmall
                     )
                 }
 
@@ -266,7 +251,11 @@ fun ExecucaoYogaScreen(
                 LinearProgressIndicator(
 
                     progress = {
-                        feitas.toFloat() / total
+                        if (total > 0) {
+                            feitas.toFloat() / total
+                        } else {
+                            0f
+                        }
                     },
 
                     modifier = Modifier
@@ -282,6 +271,10 @@ fun ExecucaoYogaScreen(
 
         Spacer(Modifier.height(12.dp))
 
+        // ====================================
+        // ERROS DE SALVAMENTO
+        // ====================================
+
         vm.erro?.let { mensagem ->
 
             Text(
@@ -290,23 +283,19 @@ fun ExecucaoYogaScreen(
             )
 
             TextButton(
-
                 onClick = vm::salvar,
-
                 enabled = !vm.salvando
-
             ) {
 
                 Text("Tentar salvar novamente")
             }
         }
 
-        // ========================================
-        // LISTA DE POSTURAS
-        // ========================================
+        // ====================================
+        // SEQUÊNCIA DE POSTURAS
+        // ====================================
 
         LazyColumn(
-
             modifier = Modifier.weight(1f),
 
             verticalArrangement =
@@ -315,30 +304,26 @@ fun ExecucaoYogaScreen(
             contentPadding = PaddingValues(
                 vertical = 12.dp
             )
-
         ) {
 
             item {
 
                 Text(
-
                     text = "Minha sequência",
 
-                    style = MaterialTheme.typography
-                        .titleLarge,
+                    style = MaterialTheme
+                        .typography.titleLarge,
 
                     color = TextoPrincipal
                 )
             }
 
             itemsIndexed(
-
                 items = dados.posturas,
 
                 key = { _, postura ->
                     postura.id
                 }
-
             ) { index, postura ->
 
                 CardPosturaYoga(
@@ -349,14 +334,9 @@ fun ExecucaoYogaScreen(
 
                     expandir = {
 
-                        aberta = if (
-                            aberta == postura.id
-                        ) {
-
+                        aberta = if (aberta == postura.id) {
                             null
-
                         } else {
-
                             postura.id
                         }
                     },
@@ -365,13 +345,11 @@ fun ExecucaoYogaScreen(
 
                         vm.editar { atual ->
 
-                            val lista = atual
-                                .posturas
+                            val lista = atual.posturas
                                 .toMutableList()
 
-                            lista[index] = alterar(
-                                lista[index]
-                            )
+                            lista[index] =
+                                alterar(lista[index])
 
                             atual.copy(
                                 posturas = lista
@@ -406,7 +384,7 @@ fun ExecucaoYogaScreen(
             }
 
             // ====================================
-            // BOTÕES
+            // FINALIZAÇÃO
             // ====================================
 
             item {
@@ -428,7 +406,6 @@ fun ExecucaoYogaScreen(
                     colors = ButtonDefaults.buttonColors(
                         containerColor = RoxoPrincipal
                     )
-
                 ) {
 
                     Icon(
@@ -439,13 +416,9 @@ fun ExecucaoYogaScreen(
                     Spacer(Modifier.width(8.dp))
 
                     Text(
-
                         if (completa) {
-
                             "Finalizar prática"
-
                         } else {
-
                             "Encerrar prática incompleta"
                         }
                     )
@@ -466,7 +439,6 @@ fun ExecucaoYogaScreen(
                         .heightIn(min = 54.dp),
 
                     shape = FormatoBotao
-
                 ) {
 
                     Icon(
@@ -523,7 +495,6 @@ fun ExecucaoYogaScreen(
             text = {
 
                 Text(
-
                     if (completa) {
 
                         "Sua prática será registrada " +
@@ -542,14 +513,12 @@ fun ExecucaoYogaScreen(
             confirmButton = {
 
                 TextButton(
-
                     onClick = {
 
                         confirmar = false
 
                         vm.sair(true)
                     }
-
                 ) {
 
                     Text(
@@ -565,11 +534,9 @@ fun ExecucaoYogaScreen(
             dismissButton = {
 
                 TextButton(
-
                     onClick = {
                         confirmar = false
                     }
-
                 ) {
 
                     Text("Continuar praticando")
@@ -580,24 +547,18 @@ fun ExecucaoYogaScreen(
 }
 
 // ============================================
-// CARD INDIVIDUAL DA POSTURA
+// CARD DA POSTURA
 // ============================================
 
 @Composable
 private fun CardPosturaYoga(
-
     postura: PosturaYoga,
-
     expandida: Boolean,
-
     expandir: () -> Unit,
-
     mudar: ((PosturaYoga) -> PosturaYoga) -> Unit
-
 ) {
 
     Card(
-
         modifier = Modifier.fillMaxWidth(),
 
         shape = FormatoCard,
@@ -605,11 +566,13 @@ private fun CardPosturaYoga(
         colors = CardDefaults.cardColors(
             containerColor = FundoCard
         )
-
     ) {
 
-        Row(
+        // ====================================
+        // RESUMO DA POSTURA
+        // ====================================
 
+        Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .clickable(onClick = expandir)
@@ -620,29 +583,22 @@ private fun CardPosturaYoga(
 
             horizontalArrangement =
                 Arrangement.spacedBy(12.dp)
-
         ) {
 
             Surface(
-
                 color = LilasPrincipal,
-
                 shape = FormatoIcone
-
             ) {
 
                 Box(
-
                     modifier = Modifier.size(44.dp),
 
                     contentAlignment = Alignment.Center
-
                 ) {
 
                     if (postura.concluida) {
 
                         Icon(
-
                             Icons.Outlined.CheckCircle,
 
                             contentDescription =
@@ -654,13 +610,12 @@ private fun CardPosturaYoga(
                     } else {
 
                         Text(
-
                             text = postura.ordem.toString(),
 
                             color = RoxoPrincipal,
 
-                            style = MaterialTheme.typography
-                                .titleMedium
+                            style = MaterialTheme
+                                .typography.titleMedium
                         )
                     }
                 }
@@ -671,93 +626,69 @@ private fun CardPosturaYoga(
             ) {
 
                 Text(
-
                     text = postura.nomePostura,
 
-                    style = MaterialTheme.typography
-                        .titleMedium,
+                    style = MaterialTheme
+                        .typography.titleMedium,
 
                     color = TextoPrincipal
                 )
 
-                val planejamento = listOfNotNull(
-
-                    postura.repeticoesPlanejadas?.let {
-                        "$it rep."
-                    },
-
-                    postura.respiracoesPlanejadas?.let {
-                        "$it respirações"
-                    }
-
-                ).joinToString(" • ")
-
-                if (planejamento.isNotEmpty()) {
+                postura.repeticoesPlanejadas?.let {
+                        quantidade ->
 
                     Spacer(Modifier.height(4.dp))
 
                     Text(
-
-                        text = planejamento,
+                        text = if (quantidade == 1) {
+                            "1 repetição"
+                        } else {
+                            "$quantidade repetições"
+                        },
 
                         color = TextoSecundario,
 
-                        style = MaterialTheme.typography
-                            .bodyMedium
+                        style = MaterialTheme
+                            .typography.bodyMedium
                     )
                 }
 
-                val realizado = listOfNotNull(
-
-                    postura.repeticoesRealizadas?.let {
-                        "$it rep."
-                    },
-
-                    postura.respiracoesRealizadas?.let {
-                        "$it respirações"
-                    }
-
-                ).joinToString(" • ")
-
-                if (realizado.isNotEmpty()) {
+                postura.repeticoesRealizadas?.let {
+                        quantidade ->
 
                     Spacer(Modifier.height(4.dp))
 
                     Text(
-
-                        text = "Realizado · $realizado",
+                        text = "Realizado · $quantidade rep.",
 
                         color = RoxoPrincipal,
 
-                        style = MaterialTheme.typography
-                            .bodySmall
+                        style = MaterialTheme
+                            .typography.bodySmall
                     )
                 }
             }
 
             Icon(
-
                 imageVector = if (expandida) {
-
                     Icons.Outlined.ExpandLess
-
                 } else {
-
                     Icons.Outlined.ExpandMore
                 },
 
                 contentDescription = if (expandida) {
-
                     "Recolher postura"
-
                 } else {
-
                     "Abrir postura"
                 },
 
                 tint = RoxoPrincipal
             )
         }
+
+        // ====================================
+        // DETALHES DA POSTURA
+        // ====================================
 
         if (expandida) {
 
@@ -766,78 +697,46 @@ private fun CardPosturaYoga(
             )
 
             Column(
-
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(16.dp),
 
                 verticalArrangement =
                     Arrangement.spacedBy(12.dp)
-
             ) {
 
                 Text(
-
                     text = "O que realizei",
 
-                    style = MaterialTheme.typography
-                        .titleMedium,
+                    style = MaterialTheme
+                        .typography.titleMedium,
 
                     color = TextoPrincipal
                 )
 
-                Row(
+                // REPETIÇÕES
 
-                    modifier = Modifier.fillMaxWidth(),
+                NumeroYoga(
 
-                    horizontalArrangement =
-                        Arrangement.spacedBy(10.dp)
+                    nome = "Repetições",
 
-                ) {
+                    valor = postura.repeticoesRealizadas,
 
-                    NumeroYoga(
+                    modifier = Modifier.fillMaxWidth()
 
-                        nome = "Repetições",
+                ) { valor ->
 
-                        valor = postura
-                            .repeticoesRealizadas,
+                    mudar {
 
-                        modifier = Modifier.weight(1f)
-
-                    ) { valor ->
-
-                        mudar {
-
-                            it.copy(
-                                repeticoesRealizadas = valor
-                            )
-                        }
-                    }
-
-                    NumeroYoga(
-
-                        nome = "Respirações",
-
-                        valor = postura
-                            .respiracoesRealizadas,
-
-                        modifier = Modifier.weight(1f)
-
-                    ) { valor ->
-
-                        mudar {
-
-                            it.copy(
-                                respiracoesRealizadas = valor
-                            )
-                        }
+                        it.copy(
+                            repeticoesRealizadas = valor
+                        )
                     }
                 }
 
-                if (
-                    postura.repeticoesPlanejadas != null ||
-                    postura.respiracoesPlanejadas != null
-                ) {
+                // USAR REPETIÇÕES PLANEJADAS
+
+                if (postura.repeticoesPlanejadas != null) {
 
                     TextButton(
 
@@ -846,29 +745,24 @@ private fun CardPosturaYoga(
                             mudar {
 
                                 it.copy(
-
                                     repeticoesRealizadas =
                                         it.repeticoesPlanejadas
-                                            ?: it.repeticoesRealizadas,
-
-                                    respiracoesRealizadas =
-                                        it.respiracoesPlanejadas
-                                            ?: it.respiracoesRealizadas
                                 )
                             }
                         }
-
                     ) {
 
                         Icon(
                             Icons.Outlined.ContentCopy,
+
                             contentDescription = null,
+
                             modifier = Modifier.size(18.dp)
                         )
 
                         Spacer(Modifier.width(6.dp))
 
-                        Text("Usar valores planejados")
+                        Text("Usar repetições planejadas")
                     }
                 }
 
@@ -876,12 +770,11 @@ private fun CardPosturaYoga(
                     color = LilasBorda
                 )
 
+                // DIFICULDADE
+
                 EscalaYoga(
-
                     nome = "Dificuldade",
-
                     valor = postura.dificuldade
-
                 ) { valor ->
 
                     mudar {
@@ -889,12 +782,11 @@ private fun CardPosturaYoga(
                     }
                 }
 
+                // DESCONFORTO
+
                 EscalaYoga(
-
                     nome = "Desconforto",
-
                     valor = postura.desconforto
-
                 ) { valor ->
 
                     mudar {
@@ -906,21 +798,20 @@ private fun CardPosturaYoga(
                     color = LilasBorda
                 )
 
-                Text(
+                // ADAPTAÇÕES
 
+                Text(
                     text = "Fiz uma adaptação?",
 
-                    style = MaterialTheme.typography
-                        .titleSmall,
+                    style = MaterialTheme
+                        .typography.titleSmall,
 
                     color = TextoPrincipal
                 )
 
                 Row(
-
                     horizontalArrangement =
                         Arrangement.spacedBy(10.dp)
-
                 ) {
 
                     listOf(true, false).forEach { opcao ->
@@ -935,17 +826,14 @@ private fun CardPosturaYoga(
                                 mudar {
 
                                     it.copy(
-
-                                        adaptada = if (
-                                            it.adaptada == opcao
-                                        ) {
-
-                                            null
-
-                                        } else {
-
-                                            opcao
-                                        }
+                                        adaptada =
+                                            if (
+                                                it.adaptada == opcao
+                                            ) {
+                                                null
+                                            } else {
+                                                opcao
+                                            }
                                     )
                                 }
                             },
@@ -953,13 +841,14 @@ private fun CardPosturaYoga(
                             label = {
 
                                 Text(
-                                    if (opcao) "Sim"
-                                    else "Não"
+                                    if (opcao) "Sim" else "Não"
                                 )
                             }
                         )
                     }
                 }
+
+                // OBSERVAÇÕES
 
                 OutlinedTextField(
 
@@ -992,6 +881,8 @@ private fun CardPosturaYoga(
                     shape = FormatoCampo
                 )
 
+                // CONCLUIR POSTURA
+
                 Button(
 
                     onClick = {
@@ -1017,21 +908,15 @@ private fun CardPosturaYoga(
                     colors = ButtonDefaults.buttonColors(
                         containerColor = RoxoPrincipal
                     )
-
                 ) {
 
                     Icon(
-
-                        imageVector = if (
-                            postura.concluida
-                        ) {
-
-                            Icons.Outlined.Undo
-
-                        } else {
-
-                            Icons.Outlined.Check
-                        },
+                        imageVector =
+                            if (postura.concluida) {
+                                Icons.Outlined.Undo
+                            } else {
+                                Icons.Outlined.Check
+                            },
 
                         contentDescription = null
                     )
@@ -1039,13 +924,9 @@ private fun CardPosturaYoga(
                     Spacer(Modifier.width(8.dp))
 
                     Text(
-
                         if (postura.concluida) {
-
                             "Desmarcar postura"
-
                         } else {
-
                             "Concluir postura"
                         }
                     )
@@ -1061,15 +942,10 @@ private fun CardPosturaYoga(
 
 @Composable
 private fun NumeroYoga(
-
     nome: String,
-
     valor: Int?,
-
     modifier: Modifier = Modifier,
-
     mudar: (Int?) -> Unit
-
 ) {
 
     OutlinedTextField(
@@ -1082,9 +958,7 @@ private fun NumeroYoga(
 
                 mudar(null)
 
-            } else if (
-                texto.all { it in '0'..'9' }
-            ) {
+            } else if (texto.all { it in '0'..'9' }) {
 
                 texto.toIntOrNull()?.let(mudar)
             }
@@ -1107,67 +981,56 @@ private fun NumeroYoga(
 }
 
 // ============================================
-// ESCALA DE 0 A 10
+// ESCALA DE AVALIAÇÃO
 // ============================================
 
 @Composable
 private fun EscalaYoga(
-
     nome: String,
-
     valor: Int?,
-
     mudar: (Int?) -> Unit
-
 ) {
 
     Column {
 
         Row(
-
             modifier = Modifier.fillMaxWidth(),
 
             verticalAlignment =
                 Alignment.CenterVertically
-
         ) {
 
             Text(
-
                 text = nome,
 
                 modifier = Modifier.weight(1f),
 
-                style = MaterialTheme.typography
-                    .titleSmall,
+                style = MaterialTheme
+                    .typography.titleSmall,
 
                 color = TextoPrincipal
             )
 
             Text(
-
                 text = valor?.let {
                     "$it/10"
                 } ?: "—",
 
                 color = RoxoPrincipal,
 
-                style = MaterialTheme.typography
-                    .titleMedium
+                style = MaterialTheme
+                    .typography.titleMedium
             )
 
             if (valor != null) {
 
                 IconButton(
-
                     onClick = {
                         mudar(null)
                     }
-
                 ) {
 
                     Icon(
-
                         Icons.Outlined.Clear,
 
                         contentDescription =
@@ -1182,11 +1045,9 @@ private fun EscalaYoga(
             } else {
 
                 TextButton(
-
                     onClick = {
                         mudar(0)
                     }
-
                 ) {
 
                     Text("Zero")
@@ -1199,7 +1060,6 @@ private fun EscalaYoga(
             value = (valor ?: 0).toFloat(),
 
             onValueChange = {
-
                 mudar(it.roundToInt())
             },
 
@@ -1208,11 +1068,8 @@ private fun EscalaYoga(
             steps = 9,
 
             colors = SliderDefaults.colors(
-
                 thumbColor = RoxoPrincipal,
-
                 activeTrackColor = RoxoPrincipal,
-
                 inactiveTrackColor = LilasBorda
             )
         )
@@ -1225,11 +1082,8 @@ private fun EscalaYoga(
 
 @Composable
 private fun AvaliacaoYoga(
-
     pratica: PraticaYoga,
-
     mudar: ((PraticaYoga) -> PraticaYoga) -> Unit
-
 ) {
 
     var aberta by rememberSaveable(pratica.id) {
@@ -1237,7 +1091,6 @@ private fun AvaliacaoYoga(
     }
 
     Card(
-
         modifier = Modifier.fillMaxWidth(),
 
         shape = FormatoCard,
@@ -1245,11 +1098,9 @@ private fun AvaliacaoYoga(
         colors = CardDefaults.cardColors(
             containerColor = LilasPrincipal
         )
-
     ) {
 
         Row(
-
             modifier = Modifier
                 .fillMaxWidth()
                 .clickable {
@@ -1262,11 +1113,9 @@ private fun AvaliacaoYoga(
 
             horizontalArrangement =
                 Arrangement.spacedBy(12.dp)
-
         ) {
 
             Icon(
-
                 Icons.Outlined.SelfImprovement,
 
                 contentDescription = null,
@@ -1281,34 +1130,28 @@ private fun AvaliacaoYoga(
             ) {
 
                 Text(
-
                     text = "Como foi a prática?",
 
-                    style = MaterialTheme.typography
-                        .titleMedium,
+                    style = MaterialTheme
+                        .typography.titleMedium,
 
                     color = TextoPrincipal
                 )
 
                 Text(
-
                     text = "Avaliação opcional",
 
-                    style = MaterialTheme.typography
-                        .bodySmall,
+                    style = MaterialTheme
+                        .typography.bodySmall,
 
                     color = TextoSecundario
                 )
             }
 
             Icon(
-
-                if (aberta) {
-
+                imageVector = if (aberta) {
                     Icons.Outlined.ExpandLess
-
                 } else {
-
                     Icons.Outlined.ExpandMore
                 },
 
@@ -1321,14 +1164,12 @@ private fun AvaliacaoYoga(
         if (aberta) {
 
             Column(
-
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(18.dp),
 
                 verticalArrangement =
                     Arrangement.spacedBy(8.dp)
-
             ) {
 
                 EscalaYoga(

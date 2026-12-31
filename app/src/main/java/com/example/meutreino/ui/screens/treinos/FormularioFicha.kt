@@ -51,15 +51,19 @@ fun FormularioFicha(
     }
 
     LazyColumn(
-
         modifier = Modifier
             .fillMaxSize()
             .imePadding(),
 
         contentPadding = PaddingValues(20.dp),
 
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        verticalArrangement =
+            Arrangement.spacedBy(16.dp)
     ) {
+
+        // ====================================
+        // CABEÇALHO
+        // ====================================
 
         item {
 
@@ -80,8 +84,8 @@ fun FormularioFicha(
                         "Editar ficha"
                     },
 
-                    style = MaterialTheme.typography
-                        .headlineLarge,
+                    style = MaterialTheme
+                        .typography.headlineLarge,
 
                     color = TextoPrincipal
                 )
@@ -111,9 +115,7 @@ fun FormularioFicha(
 
             Text(
                 text = "Modalidade",
-
                 style = MaterialTheme.typography.titleMedium,
-
                 color = TextoPrincipal
             )
 
@@ -125,11 +127,9 @@ fun FormularioFicha(
             ) {
 
                 FilterChip(
-
                     selected = !yoga,
 
                     onClick = {
-
                         if (yoga) {
                             vm.alterarModalidade("MUSCULACAO")
                         }
@@ -140,7 +140,6 @@ fun FormularioFicha(
                     },
 
                     leadingIcon = {
-
                         Icon(
                             Icons.Outlined.FitnessCenter,
                             contentDescription = null,
@@ -150,11 +149,9 @@ fun FormularioFicha(
                 )
 
                 FilterChip(
-
                     selected = yoga,
 
                     onClick = {
-
                         if (!yoga) {
                             vm.alterarModalidade("YOGA")
                         }
@@ -165,7 +162,6 @@ fun FormularioFicha(
                     },
 
                     leadingIcon = {
-
                         Icon(
                             Icons.Outlined.SelfImprovement,
                             contentDescription = null,
@@ -187,8 +183,8 @@ fun FormularioFicha(
                 Text(
                     text = "Identificação",
 
-                    style = MaterialTheme.typography
-                        .titleMedium,
+                    style = MaterialTheme
+                        .typography.titleMedium,
 
                     color = TextoPrincipal
                 )
@@ -232,12 +228,13 @@ fun FormularioFicha(
         }
 
         // ====================================
-        // LISTAGEM
+        // QUANTIDADE DE EXERCÍCIOS
         // ====================================
 
         item {
 
-            val quantidade = vm.exerciciosSelecionados.size
+            val quantidade =
+                vm.exerciciosSelecionados.size
 
             TituloSecao(
                 titulo = if (yoga) {
@@ -248,12 +245,15 @@ fun FormularioFicha(
             )
         }
 
+        // ====================================
+        // ESTADO VAZIO
+        // ====================================
+
         if (vm.exerciciosSelecionados.isEmpty()) {
 
             item {
 
                 EstadoVazio(
-
                     titulo = if (yoga) {
                         "Monte sua prática"
                     } else {
@@ -275,18 +275,20 @@ fun FormularioFicha(
             }
         }
 
+        // ====================================
+        // EXERCÍCIOS SELECIONADOS
+        // ====================================
+
         itemsIndexed(
             items = vm.exerciciosSelecionados
         ) { indice, item ->
 
             CardExercicioFormulario(
-
                 item = item,
 
                 yoga = yoga,
 
                 aoAlterar = { atualizado ->
-
                     vm.atualizarExercicio(
                         indice,
                         atualizado
@@ -298,6 +300,10 @@ fun FormularioFicha(
                 }
             )
         }
+
+        // ====================================
+        // ADICIONAR EXERCÍCIO
+        // ====================================
 
         item {
 
@@ -333,6 +339,10 @@ fun FormularioFicha(
             }
         }
 
+        // ====================================
+        // SALVAR
+        // ====================================
+
         item {
 
             BotaoPrincipal(
@@ -351,6 +361,10 @@ fun FormularioFicha(
             )
         }
     }
+
+    // ========================================
+    // BIBLIOTECA
+    // ========================================
 
     if (abrirBiblioteca) {
 
@@ -374,6 +388,10 @@ fun FormularioFicha(
             }
         )
     }
+
+    // ========================================
+    // CONFIRMAÇÃO DE SAÍDA
+    // ========================================
 
     if (confirmarSaida) {
 
@@ -399,9 +417,7 @@ fun FormularioFicha(
 
                 TextButton(
                     onClick = {
-
                         confirmarSaida = false
-
                         vm.fecharFormulario()
                     }
                 ) {
@@ -429,7 +445,7 @@ fun FormularioFicha(
 }
 
 // ============================================
-// CARD DE EXERCÍCIOS E POSTURAS
+// CARD DO EXERCÍCIO
 // ============================================
 
 @Composable
@@ -445,7 +461,8 @@ private fun CardExercicioFormulario(
         Row(
             modifier = Modifier.fillMaxWidth(),
 
-            verticalAlignment = Alignment.CenterVertically
+            verticalAlignment =
+                Alignment.CenterVertically
         ) {
 
             Text(
@@ -453,7 +470,8 @@ private fun CardExercicioFormulario(
 
                 modifier = Modifier.weight(1f),
 
-                style = MaterialTheme.typography.titleMedium,
+                style = MaterialTheme
+                    .typography.titleMedium,
 
                 color = TextoPrincipal
             )
@@ -480,53 +498,37 @@ private fun CardExercicioFormulario(
 
         Spacer(Modifier.height(14.dp))
 
+        // ====================================
+        // CAMPOS DE YOGA
+        // ====================================
+
         if (yoga) {
 
-            // CAMPOS DE YOGA
+            CampoFicha(
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
+                valor = item.repeticoesMinimas,
 
-                horizontalArrangement =
-                    Arrangement.spacedBy(10.dp)
-            ) {
+                aoAlterar = {
 
-                CampoFicha(
-                    valor = item.repeticoesMinimas,
-
-                    aoAlterar = {
-                        aoAlterar(
-                            item.copy(repeticoesMinimas = it)
+                    aoAlterar(
+                        item.copy(
+                            repeticoesMinimas = it
                         )
-                    },
+                    )
+                },
 
-                    titulo = "Repetições",
+                titulo = "Repetições",
 
-                    modifier = Modifier.weight(1f),
+                exemplo = "Ex.: 2",
 
-                    teclado = KeyboardType.Number
-                )
-
-                CampoFicha(
-                    valor = item.respiracoes,
-
-                    aoAlterar = {
-                        aoAlterar(
-                            item.copy(respiracoes = it)
-                        )
-                    },
-
-                    titulo = "Respirações",
-
-                    modifier = Modifier.weight(1f),
-
-                    teclado = KeyboardType.Number
-                )
-            }
+                teclado = KeyboardType.Number
+            )
 
         } else {
 
+            // ====================================
             // CAMPOS DE MUSCULAÇÃO
+            // ====================================
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -536,6 +538,7 @@ private fun CardExercicioFormulario(
             ) {
 
                 CampoFicha(
+
                     valor = item.series,
 
                     aoAlterar = {
@@ -550,6 +553,7 @@ private fun CardExercicioFormulario(
                 )
 
                 CampoFicha(
+
                     valor = item.carga,
 
                     aoAlterar = {
@@ -574,11 +578,14 @@ private fun CardExercicioFormulario(
             ) {
 
                 CampoFicha(
+
                     valor = item.repeticoesMinimas,
 
                     aoAlterar = {
                         aoAlterar(
-                            item.copy(repeticoesMinimas = it)
+                            item.copy(
+                                repeticoesMinimas = it
+                            )
                         )
                     },
 
@@ -590,11 +597,14 @@ private fun CardExercicioFormulario(
                 )
 
                 CampoFicha(
+
                     valor = item.repeticoesMaximas,
 
                     aoAlterar = {
                         aoAlterar(
-                            item.copy(repeticoesMaximas = it)
+                            item.copy(
+                                repeticoesMaximas = it
+                            )
                         )
                     },
 
@@ -606,6 +616,10 @@ private fun CardExercicioFormulario(
                 )
             }
         }
+
+        // ====================================
+        // OBSERVAÇÕES
+        // ====================================
 
         Spacer(Modifier.height(12.dp))
 
@@ -628,13 +642,18 @@ private fun CardExercicioFormulario(
             linhaUnica = false
         )
 
-        if (!yoga && item.exercicio.tipoCarga == "POR_HALTER") {
+        if (
+            !yoga &&
+            item.exercicio.tipoCarga == "POR_HALTER"
+        ) {
 
             Spacer(Modifier.height(8.dp))
 
             Text(
                 text = "Informe o peso de cada halter.",
+
                 color = RoxoPrincipal,
+
                 style = MaterialTheme.typography.bodySmall
             )
         }
@@ -645,7 +664,9 @@ private fun CardExercicioFormulario(
 
             Text(
                 text = "Exercício unilateral",
+
                 color = RoxoPrincipal,
+
                 style = MaterialTheme.typography.bodySmall
             )
         }
@@ -653,7 +674,7 @@ private fun CardExercicioFormulario(
 }
 
 // ============================================
-// CAMPO REUTILIZÁVEL
+// CAMPO PADRÃO
 // ============================================
 
 @Composable
@@ -694,15 +715,10 @@ private fun CampoFicha(
         shape = FormatoCampo,
 
         colors = OutlinedTextFieldDefaults.colors(
-
             focusedBorderColor = RoxoPrincipal,
-
             unfocusedBorderColor = LilasBorda,
-
             focusedContainerColor = FundoCard,
-
             unfocusedContainerColor = FundoCard,
-
             cursorColor = RoxoPrincipal
         )
     )
@@ -776,7 +792,6 @@ private fun SeletorExercicios(
                 },
 
                 leadingIcon = {
-
                     Icon(
                         Icons.Outlined.Search,
                         contentDescription = null
@@ -801,7 +816,6 @@ private fun SeletorExercicios(
             Spacer(Modifier.height(12.dp))
 
             LazyColumn(
-
                 modifier = Modifier.weight(1f),
 
                 verticalArrangement =
@@ -848,8 +862,8 @@ private fun SeletorExercicios(
                                 Text(
                                     text = exercicio.nome,
 
-                                    style = MaterialTheme.typography
-                                        .titleSmall,
+                                    style = MaterialTheme
+                                        .typography.titleSmall,
 
                                     color = TextoPrincipal
                                 )
@@ -858,8 +872,8 @@ private fun SeletorExercicios(
                                     text = exercicio.equipamento
                                         .orEmpty(),
 
-                                    style = MaterialTheme.typography
-                                        .bodySmall,
+                                    style = MaterialTheme
+                                        .typography.bodySmall,
 
                                     color = TextoSecundario
                                 )

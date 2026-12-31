@@ -4,7 +4,9 @@ import androidx.compose.ui.unit.dp
 
 object Dimens {
 
-    // Espaçamentos
+    // ========================================
+    // ESPAÇAMENTOS
+    // ========================================
 
     val espacoMinimo = 4.dp
 
@@ -22,33 +24,43 @@ object Dimens {
 
     val espacoMaximo = 32.dp
 
-    // Margens
+    // ========================================
+    // MARGENS
+    // ========================================
 
     val margemHorizontal = 20.dp
 
     val margemVertical = 20.dp
 
-    // Cards
+    // ========================================
+    // CARDS
+    // ========================================
 
     val paddingCard = 16.dp
 
-    val paddingCardGrande = 20.dp
+    val paddingCardGrande = 22.dp
 
-    val elevacaoCard = 1.dp
+    val elevacaoCard = 0.dp
 
     val espessuraBorda = 1.dp
 
-    // Botões
+    // ========================================
+    // BOTÕES
+    // ========================================
 
     val alturaBotao = 52.dp
 
     val alturaBotaoPequeno = 44.dp
 
-    // Campos
+    // ========================================
+    // CAMPOS
+    // ========================================
 
     val alturaCampo = 56.dp
 
-    // Ícones
+    // ========================================
+    // ÍCONES
+    // ========================================
 
     val iconePequeno = 18.dp
 
@@ -58,11 +70,15 @@ object Dimens {
 
     val iconeDestaque = 48.dp
 
-    // Navegação
+    // ========================================
+    // NAVEGAÇÃO
+    // ========================================
 
     val alturaNavegacao = 76.dp
 
-    // Indicadores de progresso
+    // ========================================
+    // INDICADORES DE PROGRESSO
+    // ========================================
 
-    val alturaProgresso = 10.dp
+    val alturaProgresso = 7.dp
 }

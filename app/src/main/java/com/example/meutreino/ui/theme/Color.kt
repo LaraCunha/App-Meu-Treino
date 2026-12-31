@@ -6,106 +6,172 @@ import androidx.compose.ui.graphics.Color
 // CORES PRINCIPAIS
 // ============================================
 
-val RoxoPrincipal = Color(0xFF8146B5)
+val RoxoPrincipal = Color(0xFF7959AD)
 
-val RoxoEscuro = Color(0xFF35133F)
+val RoxoEscuro = Color(0xFF302744)
 
-val RoxoMedio = Color(0xFF9860CB)
+val RoxoMedio = Color(0xFF9274BF)
 
-val RoxoSecundario = Color(0xFF79538C)
+val RoxoSecundario = Color(0xFF706181)
 
-val RoxoClaro = Color(0xFFC8A2ED)
+val RoxoClaro = Color(0xFFC7B5E0)
 
 // ============================================
 // FUNDOS
 // ============================================
 
-val FundoPrincipal = Color(0xFFF8F4FF)
+val FundoPrincipal = Color(0xFFFAF7FC)
 
-val FundoSecundario = Color(0xFFF3ECFC)
+val FundoSecundario = Color(0xFFF5F1F8)
 
 val FundoCard = Color(0xFFFFFFFF)
 
-val FundoNavegacao = Color(0xFFFFFBFF)
+val FundoNavegacao = Color(0xFFFFFFFF)
 
 // ============================================
 // TONS DE LILÁS
 // ============================================
 
-val LilasPrincipal = Color(0xFFEBDDFF)
+val LilasPrincipal = Color(0xFFEEE5F8)
 
-val LilasClaro = Color(0xFFF3E9FF)
+val LilasClaro = Color(0xFFF5F0FB)
 
-val LilasMedio = Color(0xFFDCC2FA)
+val LilasMedio = Color(0xFFE1D4F3)
 
-val LilasSelecionado = Color(0xFFE9D7FF)
+val LilasSelecionado = Color(0xFFEAE0F8)
 
-val LilasBorda = Color(0xFFE5D8F2)
+val LilasBorda = Color(0xFFE7E2EA)
 
-val LilasDesabilitado = Color(0xFFF0EAF5)
+val LilasDesabilitado = Color(0xFFF0EDF3)
 
 // ============================================
 // TEXTOS
 // ============================================
 
-val TextoPrincipal = Color(0xFF35133F)
+val TextoPrincipal = Color(0xFF302744)
 
-val TextoSecundario = Color(0xFF79538C)
+val TextoSecundario = Color(0xFF676171)
 
-val TextoDiscreto = Color(0xFF897593)
+val TextoDiscreto = Color(0xFF756E7E)
 
-val TextoDesabilitado = Color(0xFFAFA2B8)
+val TextoDesabilitado = Color(0xFFA9A3B0)
 
 val TextoBranco = Color(0xFFFFFFFF)
+
+// ============================================
+// CORES PASTEL
+// ============================================
+
+val RosaPastel = Color(0xFFF8E6EF)
+
+val RosaClaro = Color(0xFFFFF2F7)
+
+val RosaPrincipal = Color(0xFFD3639A)
+
+val AzulPastel = Color(0xFFE7EFF6)
+
+val AzulPrincipal = Color(0xFF5D94C5)
+
+val VerdePastel = Color(0xFFE4F2ED)
+
+val VerdePrincipal = Color(0xFF55A88A)
+
+val PessegoPastel = Color(0xFFFCEDDF)
+
+val AmareloPastel = Color(0xFFFFF4DD)
+
+// ============================================
+// DEGRADÊS
+// ============================================
+
+val GradienteLavanda = Color(0xFFE9DFF8)
+
+val GradienteRosa = Color(0xFFF6E3ED)
+
+val GradienteAzul = Color(0xFFE5EFF9)
+
+val GradienteVerde = Color(0xFFE2F3EC)
+
+// ============================================
+// MUSCULAÇÃO — LILÁS
+// ============================================
+
+val MusculacaoFundo = Color(0xFFEEE5F8)
+
+val MusculacaoIcone = Color(0xFF7959AD)
+
+// ============================================
+// YOGA — ROSA
+// ============================================
+
+val YogaFundo = Color(0xFFF8E6EF)
+
+val YogaIcone = Color(0xFFC45489)
+
+// ============================================
+// CORRIDA — AZUL
+// ============================================
+
+val CorridaFundo = Color(0xFFE7EFF7)
+
+val CorridaIcone = Color(0xFF4C83B5)
+
+// ============================================
+// RECUPERAÇÃO — VERDE
+// ============================================
+
+val RecuperacaoFundo = Color(0xFFE4F2ED)
+
+val RecuperacaoIcone = Color(0xFF39846C)
 
 // ============================================
 // ESTADOS E INDICADORES
 // ============================================
 
-val VerdeSucesso = Color(0xFF408568)
+val VerdeSucesso = Color(0xFF398269)
 
-val VerdeSucessoClaro = Color(0xFFE2F5EA)
+val VerdeSucessoClaro = Color(0xFFE4F4EC)
 
-val VermelhoErro = Color(0xFFB54461)
+val VermelhoErro = Color(0xFFB74461)
 
-val VermelhoErroClaro = Color(0xFFFFE7ED)
+val VermelhoErroClaro = Color(0xFFFFE9EF)
 
-val AmareloAlerta = Color(0xFFAA762B)
+val AmareloAlerta = Color(0xFF956522)
 
-val AmareloAlertaClaro = Color(0xFFFFF1D7)
+val AmareloAlertaClaro = Color(0xFFFFF2DB)
 
-val AzulInformacao = Color(0xFF5577B9)
+val AzulInformacao = Color(0xFF5079AA)
 
-val AzulInformacaoClaro = Color(0xFFE6EFFF)
+val AzulInformacaoClaro = Color(0xFFE9F1FC)
 
 // ============================================
 // GRÁFICOS
 // ============================================
 
-val GraficoRoxo = Color(0xFF8146B5)
+val GraficoRoxo = Color(0xFF7959AD)
 
-val GraficoLilas = Color(0xFFB586E2)
+val GraficoLilas = Color(0xFFAD91D3)
 
-val GraficoRosa = Color(0xFFE18CB9)
+val GraficoRosa = Color(0xFFD982AC)
 
-val GraficoAzul = Color(0xFF879FE6)
+val GraficoAzul = Color(0xFF79A8D4)
 
-val GraficoVerde = Color(0xFF78BBA6)
+val GraficoVerde = Color(0xFF73BAA1)
 
-val GraficoLaranja = Color(0xFFE9AC76)
+val GraficoLaranja = Color(0xFFE8AC80)
 
-val GraficoGrade = Color(0xFFECE3F4)
+val GraficoGrade = Color(0xFFECE7F0)
 
 // ============================================
 // INTENSIDADE DE DOR
 // ============================================
 
-val DorAusente = Color(0xFF83C8A5)
+val DorAusente = Color(0xFF85C6AA)
 
-val DorLeve = Color(0xFFEAD67C)
+val DorLeve = Color(0xFFEAD887)
 
-val DorModerada = Color(0xFFF2A76D)
+val DorModerada = Color(0xFFECAE82)
 
-val DorIntensa = Color(0xFFE0788D)
+val DorIntensa = Color(0xFFDF8099)
 
-val DorSemRegistro = Color(0xFFE8E3EC)
+val DorSemRegistro = Color(0xFFECE8EF)

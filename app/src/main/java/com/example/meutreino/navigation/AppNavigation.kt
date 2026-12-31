@@ -27,8 +27,9 @@ import com.example.meutreino.ui.screens.treinos.TreinosScreen
 import com.example.meutreino.ui.screens.treinos.ExecucaoTreinoScreen
 import com.example.meutreino.ui.screens.treinos.ExecucaoYogaScreen
 
-import com.example.meutreino.ui.screens.diario.DiarioScreen
-import com.example.meutreino.ui.screens.evolucao.EvolucaoScreen
+import com.example.meutreino.ui.screens.diario.DiarioSaudeScreen
+
+import com.example.meutreino.ui.screens.evolucao.PainelEvolucaoScreen
 
 import com.example.meutreino.ui.theme.FundoPrincipal
 import com.example.meutreino.ui.theme.RoxoPrincipal
@@ -38,22 +39,19 @@ import kotlinx.coroutines.flow.first
 
 @Composable
 fun AppNavigation(
-
     container: AppContainer
-
 ) {
 
     val navController = rememberNavController()
 
-    val entradaAtual by
-    navController.currentBackStackEntryAsState()
+    val entradaAtual by navController
+        .currentBackStackEntryAsState()
 
     val rotaAtual = entradaAtual
         ?.destination
         ?.route
 
     val mostrarBarra = itensNavegacao.any {
-
         it.rota == rotaAtual
     }
 
@@ -81,15 +79,18 @@ fun AppNavigation(
 
             startDestination = Rotas.Inicio.rota,
 
-            modifier = Modifier.padding(paddingValues)
-
+            modifier = Modifier.padding(
+                paddingValues
+            )
         ) {
 
             // ====================================
             // INÍCIO
             // ====================================
 
-            composable(Rotas.Inicio.rota) {
+            composable(
+                Rotas.Inicio.rota
+            ) {
 
                 HomeScreen(
 
@@ -123,7 +124,9 @@ fun AppNavigation(
             // TREINOS
             // ====================================
 
-            composable(Rotas.Treinos.rota) {
+            composable(
+                Rotas.Treinos.rota
+            ) {
 
                 TreinosScreen(
                     container = container
@@ -131,7 +134,7 @@ fun AppNavigation(
             }
 
             // ====================================
-            // EXECUÇÃO DE SESSÃO
+            // EXECUÇÃO
             // ====================================
 
             composable(
@@ -153,38 +156,34 @@ fun AppNavigation(
                 ).getLong("sessaoId")
 
                 var yoga by remember(sessaoId) {
-
                     mutableStateOf<Boolean?>(null)
                 }
 
                 var erro by remember(sessaoId) {
-
                     mutableStateOf<String?>(null)
                 }
 
                 val voltar: () -> Unit = {
 
                     if (
-                        navController.currentBackStackEntry
-                        == entrada
+                        navController.currentBackStackEntry ==
+                        entrada
                     ) {
 
                         navController.popBackStack()
                     }
                 }
 
-                // Identificar modalidade da sessão
-
                 LaunchedEffect(sessaoId) {
 
                     try {
 
-                        val praticas = container
-                            .atividadeRepository
-                            .listarPraticasDaSessao(
-                                sessaoId
-                            )
-                            .first()
+                        val praticas =
+                            container.atividadeRepository
+                                .listarPraticasDaSessao(
+                                    sessaoId
+                                )
+                                .first()
 
                         yoga = praticas.isNotEmpty()
 
@@ -208,21 +207,17 @@ fun AppNavigation(
                             onDismissRequest = voltar,
 
                             title = {
-
                                 Text("Erro ao abrir sessão")
                             },
 
                             text = {
-
                                 Text(erro.orEmpty())
                             },
 
                             confirmButton = {
 
                                 TextButton(
-
                                     onClick = voltar
-
                                 ) {
 
                                     Text("Voltar")
@@ -230,10 +225,6 @@ fun AppNavigation(
                             }
                         )
                     }
-
-                    // ----------------------------
-                    // YOGA
-                    // ----------------------------
 
                     yoga == true -> {
 
@@ -247,10 +238,6 @@ fun AppNavigation(
                         )
                     }
 
-                    // ----------------------------
-                    // MUSCULAÇÃO
-                    // ----------------------------
-
                     yoga == false -> {
 
                         ExecucaoTreinoScreen(
@@ -263,24 +250,17 @@ fun AppNavigation(
                         )
                     }
 
-                    // ----------------------------
-                    // CARREGAMENTO
-                    // ----------------------------
-
                     else -> {
 
                         Box(
 
-                            modifier = Modifier
-                                .fillMaxSize(),
+                            modifier = Modifier.fillMaxSize(),
 
                             contentAlignment =
                                 Alignment.Center
-
                         ) {
 
                             CircularProgressIndicator(
-
                                 color = RoxoPrincipal
                             )
                         }
@@ -292,18 +272,26 @@ fun AppNavigation(
             // DIÁRIO
             // ====================================
 
-            composable(Rotas.Diario.rota) {
+            composable(
+                Rotas.Diario.rota
+            ) {
 
-                DiarioScreen()
+                DiarioSaudeScreen(
+                    container = container
+                )
             }
 
             // ====================================
             // EVOLUÇÃO
             // ====================================
 
-            composable(Rotas.Evolucao.rota) {
+            composable(
+                Rotas.Evolucao.rota
+            ) {
 
-                EvolucaoScreen()
+                PainelEvolucaoScreen(
+                    container = container
+                )
             }
         }
     }
