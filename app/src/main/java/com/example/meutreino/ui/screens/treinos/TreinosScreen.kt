@@ -1,8 +1,14 @@
 package com.example.meutreino.ui.screens.treinos
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.*
@@ -11,21 +17,73 @@ import androidx.compose.material3.*
 
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 
 import com.example.meutreino.data.local.entity.Exercicio
-import com.example.meutreino.data.local.entity.Ficha
 import com.example.meutreino.di.AppContainer
 import com.example.meutreino.ui.components.*
 import com.example.meutreino.ui.theme.*
 import com.example.meutreino.ui.viewmodel.FichaViewModel
 import com.example.meutreino.utils.correspondePesquisa
+
+// ============================================
+// CATEGORIAS
+// ============================================
+
+private data class CategoriaTreino(
+    val titulo: String,
+    val icone: ImageVector,
+    val fundo: Color,
+    val cor: Color
+)
+
+private val categoriasTreino = listOf(
+
+    CategoriaTreino(
+        titulo = "Musculação",
+        icone = Icons.Outlined.FitnessCenter,
+        fundo = MusculacaoFundo,
+        cor = MusculacaoIcone
+    ),
+
+    CategoriaTreino(
+        titulo = "Yoga",
+        icone = Icons.Outlined.SelfImprovement,
+        fundo = YogaFundo,
+        cor = YogaIcone
+    ),
+
+    CategoriaTreino(
+        titulo = "Corrida",
+        icone = Icons.Outlined.DirectionsRun,
+        fundo = CorridaFundo,
+        cor = CorridaIcone
+    ),
+
+    CategoriaTreino(
+        titulo = "Biblioteca",
+        icone = Icons.Outlined.MenuBook,
+        fundo = PessegoPastel,
+        cor = Color(0xFFAA693D)
+    )
+)
+
+// ============================================
+// TELA PRINCIPAL
+// ============================================
 
 @Composable
 fun TreinosScreen(
@@ -43,16 +101,13 @@ fun TreinosScreen(
         mutableIntStateOf(0)
     }
 
-    val categorias = listOf(
-        "Fichas",
-        "Corrida",
-        "Yoga",
-        "Biblioteca"
-    )
-
     val snackbarHostState = remember {
         SnackbarHostState()
     }
+
+    val estadosAbas = rememberSaveableStateHolder()
+
+    // MENSAGENS DE SUCESSO
 
     LaunchedEffect(vm.mensagem) {
 
@@ -65,8 +120,12 @@ fun TreinosScreen(
     }
 
     Box(
-        modifier = Modifier.fillMaxSize()
+        modifier = Modifier
+            .fillMaxSize()
+            .background(FundoPrincipal)
     ) {
+
+        // FORMULÁRIO DE CADASTRO E EDIÇÃO
 
         if (vm.formularioAberto) {
 
@@ -78,133 +137,100 @@ fun TreinosScreen(
         } else {
 
             Column(
+
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(horizontal = 20.dp)
+
             ) {
 
-                Spacer(Modifier.height(20.dp))
+                Spacer(Modifier.height(22.dp))
 
-                CabecalhoApp(
-                    titulo = "Treinos",
-                    icone = Icons.Outlined.FitnessCenter
+                Text(
+                    text = "Treinos",
+
+                    style = MaterialTheme.typography
+                        .displaySmall,
+
+                    fontWeight = FontWeight.ExtraBold,
+
+                    color = TextoPrincipal
                 )
 
                 Spacer(Modifier.height(18.dp))
 
-                // ====================================
-                // CATEGORIAS
-                // ====================================
+                SeletorCategoriasTreino(
 
-                Surface(
-                    color = LilasPrincipal,
-                    shape = FormatoCard,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
+                    selecionada = aba,
 
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(4.dp)
-                    ) {
-
-                        categorias.forEachIndexed {
-                                indice, titulo ->
-
-                            val selecionada = aba == indice
-
-                            Surface(
-
-                                onClick = {
-                                    aba = indice
-                                },
-
-                                modifier = Modifier.weight(
-                                    if (indice == 3) 1.35f else 1f
-                                ),
-
-                                shape = FormatoCampo,
-
-                                color = if (selecionada) {
-                                    RoxoPrincipal
-                                } else {
-                                    LilasPrincipal
-                                }
-                            ) {
-
-                                Box(
-                                    modifier = Modifier
-                                        .heightIn(min = 44.dp)
-                                        .padding(horizontal = 2.dp),
-
-                                    contentAlignment =
-                                        Alignment.Center
-                                ) {
-
-                                    Text(
-                                        text = titulo,
-
-                                        maxLines = 1,
-
-                                        style = MaterialTheme
-                                            .typography.labelMedium,
-
-                                        color = if (selecionada) {
-                                            TextoBranco
-                                        } else {
-                                            RoxoEscuro
-                                        }
-                                    )
-                                }
-                            }
-                        }
+                    aoSelecionar = {
+                        aba = it
                     }
-                }
+                )
 
                 Spacer(Modifier.height(18.dp))
 
-                // ====================================
-                // ABAS
-                // ====================================
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
+                ) {
 
-                when (aba) {
+                    estadosAbas.SaveableStateProvider(
+                        key = aba
+                    ) {
 
-                    0 -> {
+                        when (aba) {
 
-                        ListaFichas(
-                            vm = vm,
-                            modifier = Modifier.weight(1f)
-                        )
-                    }
+                            // MUSCULAÇÃO
 
-                    1 -> {
+                            0 -> {
 
-                        CorridaScreen(
-                            container = container,
-                            modifier = Modifier.weight(1f)
-                        )
-                    }
+                                ListaFichas(
+                                    vm = vm,
+                                    modalidade = "MUSCULACAO",
+                                    modifier = Modifier.fillMaxSize()
+                                )
+                            }
 
-                    2 -> {
+                            // YOGA
 
-                        ListaPraticasYoga(
-                            vm = vm,
-                            modifier = Modifier.weight(1f)
-                        )
-                    }
+                            1 -> {
 
-                    3 -> {
+                                ListaFichas(
+                                    vm = vm,
+                                    modalidade = "YOGA",
+                                    modifier = Modifier.fillMaxSize()
+                                )
+                            }
 
-                        BibliotecaExercicios(
-                            exercicios = exercicios,
-                            modifier = Modifier.weight(1f)
-                        )
+                            // CORRIDA
+
+                            2 -> {
+
+                                CorridaScreen(
+                                    container = container,
+                                    modifier = Modifier.fillMaxSize()
+                                )
+                            }
+
+                            // BIBLIOTECA
+
+                            3 -> {
+
+                                BibliotecaExercicios(
+                                    exercicios = exercicios,
+                                    modifier = Modifier.fillMaxSize()
+                                )
+                            }
+                        }
                     }
                 }
             }
         }
 
         SnackbarHost(
+
             hostState = snackbarHostState,
 
             modifier = Modifier
@@ -212,6 +238,10 @@ fun TreinosScreen(
                 .padding(16.dp)
         )
     }
+
+    // ========================================
+    // MENSAGEM DE ERRO
+    // ========================================
 
     vm.erro?.let { mensagem ->
 
@@ -222,6 +252,15 @@ fun TreinosScreen(
             containerColor = FundoCard,
 
             shape = FormatoModal,
+
+            icon = {
+
+                Icon(
+                    imageVector = Icons.Outlined.ErrorOutline,
+                    contentDescription = null,
+                    tint = VermelhoErro
+                )
+            },
 
             title = {
                 Text("Ops!")
@@ -236,7 +275,6 @@ fun TreinosScreen(
                 TextButton(
                     onClick = vm::limparErro
                 ) {
-
                     Text("Entendi")
                 }
             }
@@ -245,545 +283,123 @@ fun TreinosScreen(
 }
 
 // ============================================
-// PRÁTICAS DE YOGA
+// SELETOR DE CATEGORIAS
 // ============================================
 
 @Composable
-private fun ListaPraticasYoga(
-    vm: FichaViewModel,
-    modifier: Modifier = Modifier
+private fun SeletorCategoriasTreino(
+    selecionada: Int,
+    aoSelecionar: (Int) -> Unit
 ) {
 
-    val fichas by vm.fichasAtivas
-        .collectAsStateWithLifecycle()
+    Row(
 
-    val praticas = remember(fichas) {
+        modifier = Modifier
+            .fillMaxWidth()
+            .horizontalScroll(rememberScrollState()),
 
-        fichas.filter {
-            it.modalidade == "YOGA"
-        }
-    }
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
 
-    var praticaParaExcluir by remember {
-        mutableStateOf<Ficha?>(null)
-    }
-
-    var praticaParaArquivar by remember {
-        mutableStateOf<Ficha?>(null)
-    }
-
-    LazyColumn(
-
-        modifier = modifier.fillMaxSize(),
-
-        contentPadding = PaddingValues(
-            top = 4.dp,
-            bottom = 24.dp
-        ),
-
-        verticalArrangement =
-            Arrangement.spacedBy(14.dp)
     ) {
 
-        item {
+        categoriasTreino.forEachIndexed { indice, categoria ->
 
-            BotaoPrincipal(
-                texto = "Nova prática",
-                icone = Icons.Outlined.Add,
-                habilitado = !vm.salvando,
-                onClick = {
-                    vm.novaFicha("YOGA")
-                }
+            val ativa = selecionada == indice
+
+            val fundoAnimado by animateColorAsState(
+
+                targetValue = if (ativa) {
+                    categoria.fundo
+                } else {
+                    FundoCard
+                },
+
+                animationSpec = tween(220),
+
+                label = "Fundo da categoria"
             )
-        }
 
-        item {
+            val bordaAnimada by animateColorAsState(
 
-            Text(
-                text = "Minhas práticas",
+                targetValue = if (ativa) {
+                    categoria.cor.copy(alpha = 0.55f)
+                } else {
+                    LilasBorda
+                },
 
-                style = MaterialTheme
-                    .typography.titleLarge,
+                animationSpec = tween(220),
 
-                color = TextoPrincipal
+                label = "Borda da categoria"
             )
-        }
-
-        if (praticas.isEmpty()) {
-
-            item {
-
-                EstadoVazio(
-                    titulo = "Yoga Ashtanga",
-
-                    descricao =
-                        "Monte sua primeira sequência de posturas e saudações.",
-
-                    icone = Icons.Outlined.SelfImprovement
-                )
-            }
-
-        } else {
-
-            items(
-                items = praticas,
-                key = { it.id }
-            ) { ficha ->
-
-                CardPraticaYoga(
-
-                    ficha = ficha,
-
-                    habilitado = !vm.salvando,
-
-                    aoEditar = {
-                        vm.abrirFicha(ficha)
-                    },
-
-                    aoDuplicar = {
-                        vm.abrirFicha(
-                            ficha = ficha,
-                            duplicar = true
-                        )
-                    },
-
-                    aoArquivar = {
-                        praticaParaArquivar = ficha
-                    },
-
-                    aoExcluir = {
-                        praticaParaExcluir = ficha
-                    }
-                )
-            }
-        }
-    }
-
-    // ========================================
-    // ARQUIVAR YOGA
-    // ========================================
-
-    praticaParaArquivar?.let { ficha ->
-
-        AlertDialog(
-
-            onDismissRequest = {
-                praticaParaArquivar = null
-            },
-
-            containerColor = FundoCard,
-
-            shape = FormatoModal,
-
-            icon = {
-
-                Icon(
-                    Icons.Outlined.Archive,
-                    contentDescription = null,
-                    tint = RoxoPrincipal
-                )
-            },
-
-            title = {
-                Text("Arquivar prática?")
-            },
-
-            text = {
-
-                Column(
-                    verticalArrangement =
-                        Arrangement.spacedBy(12.dp)
-                ) {
-
-                    Text(
-                        text = ficha.titulo,
-
-                        style = MaterialTheme
-                            .typography.titleMedium,
-
-                        color = TextoPrincipal
-                    )
-
-                    Text(
-                        "A prática será removida da sua lista " +
-                                "de yoga. Você poderá recuperá-la " +
-                                "em Fichas arquivadas."
-                    )
-
-                    Text(
-                        "Seu histórico será preservado.",
-                        color = RoxoPrincipal
-                    )
-                }
-            },
-
-            confirmButton = {
-
-                TextButton(
-
-                    enabled = !vm.salvando,
-
-                    onClick = {
-
-                        vm.arquivarFicha(ficha.id)
-
-                        praticaParaArquivar = null
-                    }
-                ) {
-
-                    Text("Arquivar")
-                }
-            },
-
-            dismissButton = {
-
-                TextButton(
-                    onClick = {
-                        praticaParaArquivar = null
-                    }
-                ) {
-
-                    Text("Cancelar")
-                }
-            }
-        )
-    }
-
-    // ========================================
-    // EXCLUIR YOGA
-    // ========================================
-
-    praticaParaExcluir?.let { ficha ->
-
-        AlertDialog(
-
-            onDismissRequest = {
-                praticaParaExcluir = null
-            },
-
-            containerColor = FundoCard,
-
-            shape = FormatoModal,
-
-            icon = {
-
-                Icon(
-                    Icons.Outlined.DeleteOutline,
-                    contentDescription = null,
-                    tint = VermelhoErro,
-                    modifier = Modifier.size(34.dp)
-                )
-            },
-
-            title = {
-                Text("Excluir prática?")
-            },
-
-            text = {
-
-                Column(
-                    verticalArrangement =
-                        Arrangement.spacedBy(12.dp)
-                ) {
-
-                    Text(
-                        text = ficha.titulo,
-
-                        style = MaterialTheme
-                            .typography.titleMedium,
-
-                        color = TextoPrincipal
-                    )
-
-                    Text(
-                        "A ficha ${ficha.nome} e sua sequência " +
-                                "de posturas serão excluídas permanentemente."
-                    )
-
-                    Surface(
-                        modifier = Modifier.fillMaxWidth(),
-
-                        shape = FormatoCampo,
-
-                        color = LilasPrincipal
-                    ) {
-
-                        Row(
-                            modifier = Modifier.padding(12.dp),
-
-                            verticalAlignment =
-                                Alignment.CenterVertically,
-
-                            horizontalArrangement =
-                                Arrangement.spacedBy(10.dp)
-                        ) {
-
-                            Icon(
-                                Icons.Outlined.History,
-                                contentDescription = null,
-                                tint = RoxoPrincipal
-                            )
-
-                            Text(
-                                text =
-                                    "Suas práticas realizadas e " +
-                                            "avaliações continuarão salvas.",
-
-                                color = RoxoEscuro
-                            )
-                        }
-                    }
-
-                    Text(
-                        text = "Essa ação não poderá ser desfeita.",
-
-                        color = VermelhoErro,
-
-                        style = MaterialTheme.typography.bodySmall
-                    )
-                }
-            },
-
-            confirmButton = {
-
-                Button(
-
-                    enabled = !vm.salvando,
-
-                    onClick = {
-
-                        vm.excluirFicha(ficha.id)
-
-                        praticaParaExcluir = null
-                    },
-
-                    shape = FormatoBotao,
-
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = VermelhoErro,
-                        contentColor = TextoBranco
-                    )
-                ) {
-
-                    Text("Excluir")
-                }
-            },
-
-            dismissButton = {
-
-                TextButton(
-                    onClick = {
-                        praticaParaExcluir = null
-                    }
-                ) {
-
-                    Text("Cancelar")
-                }
-            }
-        )
-    }
-}
-
-// ============================================
-// CARD DE YOGA
-// ============================================
-
-@Composable
-private fun CardPraticaYoga(
-    ficha: Ficha,
-    habilitado: Boolean,
-    aoEditar: () -> Unit,
-    aoDuplicar: () -> Unit,
-    aoArquivar: () -> Unit,
-    aoExcluir: () -> Unit
-) {
-
-    var menuAberto by remember {
-        mutableStateOf(false)
-    }
-
-    Card(
-
-        onClick = aoEditar,
-
-        enabled = habilitado,
-
-        modifier = Modifier.fillMaxWidth(),
-
-        shape = FormatoCard,
-
-        colors = CardDefaults.cardColors(
-            containerColor = FundoCard
-        ),
-
-        elevation = CardDefaults.cardElevation(
-            defaultElevation = Dimens.elevacaoCard
-        )
-    ) {
-
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-
-            verticalAlignment =
-                Alignment.CenterVertically,
-
-            horizontalArrangement =
-                Arrangement.spacedBy(14.dp)
-        ) {
 
             Surface(
-                color = LilasPrincipal,
-                shape = FormatoIcone
-            ) {
 
-                Box(
-                    modifier = Modifier.size(48.dp),
-                    contentAlignment = Alignment.Center
-                ) {
+                onClick = {
+                    aoSelecionar(indice)
+                },
 
-                    Icon(
-                        Icons.Outlined.SelfImprovement,
-                        contentDescription = null,
-                        tint = RoxoPrincipal,
-                        modifier = Modifier.size(28.dp)
-                    )
-                }
-            }
-
-            Column(
-                modifier = Modifier.weight(1f)
-            ) {
-
-                Text(
-                    text = ficha.titulo,
-                    style = MaterialTheme.typography.titleMedium,
-                    color = TextoPrincipal
-                )
-
-                Spacer(Modifier.height(4.dp))
-
-                Text(
-                    text = "Ficha ${ficha.nome}",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = TextoSecundario
-                )
-            }
-
-            Box {
-
-                IconButton(
-                    enabled = habilitado,
-
-                    onClick = {
-                        menuAberto = true
-                    }
-                ) {
-
-                    Icon(
-                        Icons.Outlined.MoreVert,
-                        contentDescription = "Opções",
-                        tint = RoxoPrincipal
-                    )
-                }
-
-                DropdownMenu(
-
-                    expanded = menuAberto,
-
-                    onDismissRequest = {
-                        menuAberto = false
+                modifier = Modifier
+                    .widthIn(min = 78.dp)
+                    .semantics {
+                        selected = ativa
                     },
 
-                    containerColor = FundoCard
+                color = fundoAnimado,
+
+                shape = FormatoCard,
+
+                border = BorderStroke(
+                    width = 1.dp,
+                    color = bordaAnimada
+                )
+
+            ) {
+
+                Column(
+
+                    modifier = Modifier.padding(
+                        horizontal = 11.dp,
+                        vertical = 13.dp
+                    ),
+
+                    horizontalAlignment =
+                        Alignment.CenterHorizontally,
+
+                    verticalArrangement =
+                        Arrangement.spacedBy(7.dp)
+
                 ) {
 
-                    DropdownMenuItem(
+                    Icon(
 
-                        text = {
-                            Text("Editar")
-                        },
+                        imageVector = categoria.icone,
 
-                        leadingIcon = {
-                            Icon(
-                                Icons.Outlined.Edit,
-                                contentDescription = null,
-                                tint = RoxoPrincipal
-                            )
-                        },
+                        contentDescription = null,
 
-                        onClick = {
-                            menuAberto = false
-                            aoEditar()
-                        }
+                        tint = categoria.cor,
+
+                        modifier = Modifier.size(26.dp)
                     )
 
-                    DropdownMenuItem(
+                    Text(
 
-                        text = {
-                            Text("Duplicar")
+                        text = categoria.titulo,
+
+                        fontSize = 12.sp,
+
+                        fontWeight = if (ativa) {
+                            FontWeight.Bold
+                        } else {
+                            FontWeight.Medium
                         },
 
-                        leadingIcon = {
-                            Icon(
-                                Icons.Outlined.ContentCopy,
-                                contentDescription = null,
-                                tint = RoxoPrincipal
-                            )
+                        color = if (ativa) {
+                            TextoPrincipal
+                        } else {
+                            TextoSecundario
                         },
 
-                        onClick = {
-                            menuAberto = false
-                            aoDuplicar()
-                        }
-                    )
-
-                    DropdownMenuItem(
-
-                        text = {
-                            Text("Arquivar")
-                        },
-
-                        leadingIcon = {
-                            Icon(
-                                Icons.Outlined.Archive,
-                                contentDescription = null,
-                                tint = RoxoPrincipal
-                            )
-                        },
-
-                        onClick = {
-                            menuAberto = false
-                            aoArquivar()
-                        }
-                    )
-
-                    HorizontalDivider(
-                        color = LilasBorda
-                    )
-
-                    DropdownMenuItem(
-
-                        text = {
-                            Text(
-                                "Excluir",
-                                color = VermelhoErro
-                            )
-                        },
-
-                        leadingIcon = {
-                            Icon(
-                                Icons.Outlined.DeleteOutline,
-                                contentDescription = null,
-                                tint = VermelhoErro
-                            )
-                        },
-
-                        onClick = {
-                            menuAberto = false
-                            aoExcluir()
-                        }
+                        maxLines = 1
                     )
                 }
             }
@@ -809,6 +425,8 @@ private fun BibliotecaExercicios(
         mutableStateOf("MUSCULACAO")
     }
 
+    val yoga = modalidade == "YOGA"
+
     val filtrados = remember(
         exercicios,
         modalidade,
@@ -819,9 +437,11 @@ private fun BibliotecaExercicios(
 
             exercicio.modalidade == modalidade &&
                     (
-                            exercicio.nome.correspondePesquisa(pesquisa) ||
+                            exercicio.nome
+                                .correspondePesquisa(pesquisa.trim()) ||
+
                                     exercicio.equipamento.orEmpty()
-                                        .correspondePesquisa(pesquisa)
+                                        .correspondePesquisa(pesquisa.trim())
                             )
         }
     }
@@ -831,12 +451,14 @@ private fun BibliotecaExercicios(
         modifier = modifier.fillMaxSize(),
 
         contentPadding = PaddingValues(
-            bottom = 24.dp
+            bottom = 30.dp
         ),
 
-        verticalArrangement =
-            Arrangement.spacedBy(12.dp)
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+
     ) {
+
+        // CAMPO DE PESQUISA
 
         item {
 
@@ -853,21 +475,42 @@ private fun BibliotecaExercicios(
                 placeholder = {
 
                     Text(
-                        if (modalidade == "YOGA") {
+                        text = if (yoga) {
                             "Pesquisar postura..."
                         } else {
                             "Pesquisar exercício..."
-                        }
+                        },
+
+                        color = TextoDiscreto
                     )
                 },
 
                 leadingIcon = {
 
                     Icon(
-                        Icons.Outlined.Search,
+                        imageVector = Icons.Outlined.Search,
                         contentDescription = null,
-                        tint = RoxoSecundario
+                        tint = TextoSecundario
                     )
+                },
+
+                trailingIcon = {
+
+                    if (pesquisa.isNotEmpty()) {
+
+                        IconButton(
+                            onClick = {
+                                pesquisa = ""
+                            }
+                        ) {
+
+                            Icon(
+                                imageVector = Icons.Outlined.Close,
+                                contentDescription = "Limpar pesquisa",
+                                tint = TextoSecundario
+                            )
+                        }
+                    }
                 },
 
                 singleLine = true,
@@ -875,102 +518,125 @@ private fun BibliotecaExercicios(
                 shape = FormatoCampo,
 
                 colors = OutlinedTextFieldDefaults.colors(
+
                     focusedBorderColor = RoxoPrincipal,
+
                     unfocusedBorderColor = LilasBorda,
+
                     focusedContainerColor = FundoCard,
+
                     unfocusedContainerColor = FundoCard,
+
                     cursorColor = RoxoPrincipal
                 )
             )
         }
 
+        // FILTROS
+
         item {
 
             Row(
+
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState()),
+
                 horizontalArrangement =
                     Arrangement.spacedBy(10.dp)
+
             ) {
 
-                FilterChip(
+                FiltroBiblioteca(
 
-                    selected = modalidade == "MUSCULACAO",
+                    titulo = "Musculação",
 
-                    onClick = {
+                    icone = Icons.Outlined.FitnessCenter,
 
-                        if (modalidade != "MUSCULACAO") {
+                    selecionado = !yoga,
+
+                    fundo = MusculacaoFundo,
+
+                    cor = MusculacaoIcone,
+
+                    aoSelecionar = {
+
+                        if (yoga) {
                             pesquisa = ""
                         }
 
                         modalidade = "MUSCULACAO"
-                    },
-
-                    label = {
-                        Text("Musculação")
-                    },
-
-                    leadingIcon = {
-                        Icon(
-                            Icons.Outlined.FitnessCenter,
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp)
-                        )
-                    },
-
-                    colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = LilasPrincipal,
-                        selectedLabelColor = RoxoEscuro,
-                        selectedLeadingIconColor = RoxoPrincipal
-                    )
+                    }
                 )
 
-                FilterChip(
+                FiltroBiblioteca(
 
-                    selected = modalidade == "YOGA",
+                    titulo = "Yoga",
 
-                    onClick = {
+                    icone = Icons.Outlined.SelfImprovement,
 
-                        if (modalidade != "YOGA") {
+                    selecionado = yoga,
+
+                    fundo = YogaFundo,
+
+                    cor = YogaIcone,
+
+                    aoSelecionar = {
+
+                        if (!yoga) {
                             pesquisa = ""
                         }
 
                         modalidade = "YOGA"
-                    },
-
-                    label = {
-                        Text("Yoga")
-                    },
-
-                    leadingIcon = {
-                        Icon(
-                            Icons.Outlined.SelfImprovement,
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp)
-                        )
-                    },
-
-                    colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = LilasPrincipal,
-                        selectedLabelColor = RoxoEscuro,
-                        selectedLeadingIconColor = RoxoPrincipal
-                    )
+                    }
                 )
             }
         }
 
+        // CABEÇALHO DOS RESULTADOS
+
         item {
 
-            Text(
-                text = if (filtrados.size == 1) {
-                    "1 resultado"
-                } else {
-                    "${filtrados.size} resultados"
-                },
+            Row(
 
-                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.fillMaxWidth(),
 
-                color = TextoSecundario
-            )
+                verticalAlignment =
+                    Alignment.CenterVertically
+
+            ) {
+
+                Text(
+
+                    text = if (yoga) {
+                        "Posturas"
+                    } else {
+                        "Exercícios"
+                    },
+
+                    modifier = Modifier.weight(1f),
+
+                    style = MaterialTheme.typography.titleLarge,
+
+                    color = TextoPrincipal
+                )
+
+                Text(
+
+                    text = if (filtrados.size == 1) {
+                        "1 resultado"
+                    } else {
+                        "${filtrados.size} resultados"
+                    },
+
+                    style = MaterialTheme.typography.bodyMedium,
+
+                    color = TextoSecundario
+                )
+            }
         }
+
+        // ESTADO VAZIO
 
         if (filtrados.isEmpty()) {
 
@@ -978,7 +644,7 @@ private fun BibliotecaExercicios(
 
                 EstadoVazio(
 
-                    titulo = if (modalidade == "YOGA") {
+                    titulo = if (yoga) {
                         "Nenhuma postura encontrada"
                     } else {
                         "Nenhum exercício encontrado"
@@ -991,84 +657,212 @@ private fun BibliotecaExercicios(
             }
         }
 
+        // LISTAGEM
+
         items(
             items = filtrados,
             key = { it.id }
         ) { exercicio ->
 
-            CardApp {
+            CardExercicioBiblioteca(
+                exercicio = exercicio
+            )
+        }
+    }
+}
 
-                Row(
-                    verticalAlignment =
-                        Alignment.CenterVertically,
+// ============================================
+// FILTRO DA BIBLIOTECA
+// ============================================
 
-                    horizontalArrangement =
-                        Arrangement.spacedBy(14.dp)
+@Composable
+private fun FiltroBiblioteca(
+    titulo: String,
+    icone: ImageVector,
+    selecionado: Boolean,
+    fundo: Color,
+    cor: Color,
+    aoSelecionar: () -> Unit
+) {
+
+    FilterChip(
+
+        selected = selecionado,
+
+        onClick = aoSelecionar,
+
+        label = {
+
+            Text(
+                text = titulo,
+
+                fontWeight = if (selecionado) {
+                    FontWeight.SemiBold
+                } else {
+                    FontWeight.Medium
+                }
+            )
+        },
+
+        leadingIcon = {
+
+            Icon(
+                imageVector = icone,
+                contentDescription = null,
+                modifier = Modifier.size(18.dp)
+            )
+        },
+
+        shape = FormatoBotao,
+
+        colors = FilterChipDefaults.filterChipColors(
+
+            containerColor = FundoCard,
+
+            labelColor = TextoSecundario,
+
+            iconColor = cor,
+
+            selectedContainerColor = fundo,
+
+            selectedLabelColor = TextoPrincipal,
+
+            selectedLeadingIconColor = cor
+        )
+    )
+}
+
+// ============================================
+// CARD DA BIBLIOTECA
+// ============================================
+
+@Composable
+private fun CardExercicioBiblioteca(
+    exercicio: Exercicio
+) {
+
+    val yoga = exercicio.modalidade == "YOGA"
+
+    val fundo = if (yoga) {
+        YogaFundo
+    } else {
+        MusculacaoFundo
+    }
+
+    val cor = if (yoga) {
+        YogaIcone
+    } else {
+        MusculacaoIcone
+    }
+
+    Surface(
+
+        modifier = Modifier.fillMaxWidth(),
+
+        shape = FormatoCard,
+
+        color = FundoCard,
+
+        border = BorderStroke(
+            1.dp,
+            LilasBorda
+        )
+
+    ) {
+
+        Row(
+
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(14.dp),
+
+            verticalAlignment = Alignment.CenterVertically,
+
+            horizontalArrangement =
+                Arrangement.spacedBy(12.dp)
+
+        ) {
+
+            Surface(
+                color = fundo,
+                shape = FormatoIcone
+            ) {
+
+                Box(
+
+                    modifier = Modifier.size(46.dp),
+
+                    contentAlignment = Alignment.Center
+
                 ) {
 
+                    Icon(
+
+                        imageVector = if (yoga) {
+                            Icons.Outlined.SelfImprovement
+                        } else {
+                            Icons.Outlined.FitnessCenter
+                        },
+
+                        contentDescription = null,
+
+                        tint = cor,
+
+                        modifier = Modifier.size(25.dp)
+                    )
+                }
+            }
+
+            Column(
+                modifier = Modifier.weight(1f)
+            ) {
+
+                Text(
+                    text = exercicio.nome,
+
+                    style = MaterialTheme.typography.titleSmall,
+
+                    color = TextoPrincipal,
+
+                    fontWeight = FontWeight.Bold
+                )
+
+                Spacer(Modifier.height(4.dp))
+
+                Text(
+
+                    text = exercicio.equipamento
+                        ?.takeIf { it.isNotBlank() }
+                        ?: "Sem equipamento",
+
+                    style = MaterialTheme.typography.bodyMedium,
+
+                    color = TextoSecundario
+                )
+
+                if (exercicio.unilateral) {
+
+                    Spacer(Modifier.height(7.dp))
+
                     Surface(
-                        color = LilasPrincipal,
-                        shape = FormatoIcone
-                    ) {
-
-                        Box(
-                            modifier = Modifier.size(46.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-
-                            Icon(
-                                imageVector =
-                                    if (exercicio.modalidade == "YOGA") {
-                                        Icons.Outlined.SelfImprovement
-                                    } else {
-                                        Icons.Outlined.FitnessCenter
-                                    },
-
-                                contentDescription = null,
-
-                                tint = RoxoPrincipal
-                            )
-                        }
-                    }
-
-                    Column(
-                        modifier = Modifier.weight(1f)
+                        color = fundo,
+                        shape = FormatoIndicador
                     ) {
 
                         Text(
-                            text = exercicio.nome,
 
-                            style = MaterialTheme
-                                .typography.titleSmall,
+                            text = "Unilateral",
+
+                            modifier = Modifier.padding(
+                                horizontal = 10.dp,
+                                vertical = 4.dp
+                            ),
+
+                            style = MaterialTheme.typography
+                                .labelSmall,
 
                             color = TextoPrincipal
                         )
-
-                        Spacer(Modifier.height(4.dp))
-
-                        Text(
-                            text = exercicio.equipamento
-                                ?: "Sem equipamento",
-
-                            style = MaterialTheme
-                                .typography.bodyMedium,
-
-                            color = TextoSecundario
-                        )
-
-                        if (exercicio.unilateral) {
-
-                            Spacer(Modifier.height(6.dp))
-
-                            Text(
-                                text = "Unilateral",
-
-                                style = MaterialTheme
-                                    .typography.labelSmall,
-
-                                color = RoxoPrincipal
-                            )
-                        }
                     }
                 }
             }

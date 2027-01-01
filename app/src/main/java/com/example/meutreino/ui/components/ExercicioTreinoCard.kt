@@ -1,6 +1,9 @@
 package com.example.meutreino.ui.components
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
@@ -16,7 +19,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -27,7 +32,80 @@ import com.example.meutreino.ui.theme.*
 import com.example.meutreino.ui.viewmodel.TreinoViewModel
 
 import kotlinx.coroutines.CancellationException
+
+import java.math.BigDecimal
 import kotlin.math.roundToInt
+
+// ============================================
+// FORMATAÇÃO DE CARGAS
+// ============================================
+
+private fun formatarCargaTreino(
+    valor: Double
+): String {
+
+    return BigDecimal.valueOf(valor)
+        .stripTrailingZeros()
+        .toPlainString()
+        .replace(".", ",")
+}
+
+// ============================================
+// IDENTIFICAÇÃO DA SÉRIE
+// ============================================
+
+private fun identificarSerie(
+    serie: SerieRealizada
+): String {
+
+    val lado = when (serie.lado) {
+
+        "DIREITO" -> "D"
+
+        "ESQUERDO" -> "E"
+
+        else -> ""
+    }
+
+    return "${serie.numeroSerie}$lado"
+}
+
+// ============================================
+// RESUMO DE UMA SÉRIE
+// ============================================
+
+private fun resumoSerieTreino(
+    serie: SerieRealizada
+): String {
+
+    val carga = serie.cargaKg
+
+    val repeticoes = serie.repeticoes
+
+    val duracao = serie.duracaoSegundos
+
+    return when {
+
+        carga != null && repeticoes != null ->
+            "${formatarCargaTreino(carga)} kg × $repeticoes reps"
+
+        repeticoes != null ->
+            "$repeticoes reps"
+
+        carga != null ->
+            "${formatarCargaTreino(carga)} kg"
+
+        duracao != null ->
+            "$duracao s"
+
+        else ->
+            "Sem valores registrados"
+    }
+}
+
+// ============================================
+// CARD DO EXERCÍCIO
+// ============================================
 
 @Composable
 fun ExercicioTreinoCard(
@@ -47,6 +125,10 @@ fun ExercicioTreinoCard(
         mutableStateOf(exercicio.esforco)
     }
 
+    // ========================================
+    // SÉRIES ATUAIS
+    // ========================================
+
     val fluxoSeries = remember(exercicio.id) {
         vm.listarSeries(exercicio.id)
     }
@@ -55,34 +137,76 @@ fun ExercicioTreinoCard(
         initialValue = emptyList()
     )
 
+    // ========================================
+    // HISTÓRICO DO EXERCÍCIO
+    // ========================================
+
     var anteriores by remember(exercicio.id) {
-        mutableStateOf<List<SerieRealizada>>(emptyList())
+
+        mutableStateOf<List<SerieRealizada>>(
+            emptyList()
+        )
     }
 
     var execucaoAnterior by remember(exercicio.id) {
+
         mutableStateOf<ExercicioRealizado?>(null)
     }
 
     var historicoCarregado by remember(exercicio.id) {
+
         mutableStateOf(false)
+    }
+
+    var erroHistorico by remember(exercicio.id) {
+
+        mutableStateOf(false)
+    }
+
+    var tentativaHistorico by remember(exercicio.id) {
+
+        mutableIntStateOf(0)
     }
 
     val editavel =
         !exercicio.concluido && !vm.finalizando
 
-    LaunchedEffect(expandido, exercicio.id) {
+    val realizadas = series.count {
+        it.concluida
+    }
+
+    // ========================================
+    // CONSULTAR ÚLTIMO TREINO
+    // ========================================
+
+    LaunchedEffect(
+        expandido,
+        exercicio.id,
+        tentativaHistorico
+    ) {
 
         if (expandido && !historicoCarregado) {
 
             try {
 
-                anteriores = vm.buscarSeriesAnteriores(
+                erroHistorico = false
+
+                val anterior = vm.buscarExecucaoAnterior(
                     exercicio.exercicioId
                 )
 
-                execucaoAnterior = vm.buscarExecucaoAnterior(
-                    exercicio.exercicioId
-                )
+                val seriesAnteriores =
+                    vm.buscarSeriesAnteriores(
+                        exercicio.exercicioId
+                    )
+
+                execucaoAnterior = anterior
+
+                anteriores = seriesAnteriores.filter {
+
+                    it.concluida &&
+                            it.exercicioRealizadoId == anterior?.id
+                }
 
                 historicoCarregado = true
 
@@ -92,9 +216,7 @@ fun ExercicioTreinoCard(
 
             } catch (e: Exception) {
 
-                vm.mostrarErro(
-                    "Não foi possível consultar o histórico."
-                )
+                erroHistorico = true
             }
         }
     }
@@ -106,6 +228,40 @@ fun ExercicioTreinoCard(
         }
     }
 
+    // ========================================
+    // ANIMAÇÕES
+    // ========================================
+
+    val fundoCard by animateColorAsState(
+
+        targetValue = if (exercicio.concluido) {
+            VerdeSucessoClaro.copy(alpha = 0.55f)
+        } else {
+            FundoCard
+        },
+
+        animationSpec = tween(250),
+
+        label = "Fundo do exercício"
+    )
+
+    val rotacao by animateFloatAsState(
+
+        targetValue = if (expandido) {
+            180f
+        } else {
+            0f
+        },
+
+        animationSpec = tween(250),
+
+        label = "Seta do exercício"
+    )
+
+    // ========================================
+    // CARD PRINCIPAL
+    // ========================================
+
     Card(
 
         modifier = Modifier.fillMaxWidth(),
@@ -113,24 +269,37 @@ fun ExercicioTreinoCard(
         shape = FormatoCard,
 
         colors = CardDefaults.cardColors(
-            containerColor = FundoCard
+            containerColor = fundoCard
         ),
 
         border = BorderStroke(
 
-            width = if (expandido) 1.5.dp else 1.dp,
-
-            color = if (expandido) {
-                RoxoClaro
+            width = if (expandido) {
+                1.5.dp
             } else {
-                LilasBorda
+                1.dp
+            },
+
+            color = when {
+
+                exercicio.concluido ->
+                    VerdeSucesso.copy(alpha = 0.3f)
+
+                expandido ->
+                    RoxoClaro
+
+                else ->
+                    LilasBorda
             }
+        ),
+
+        elevation = CardDefaults.cardElevation(
+            defaultElevation = 0.dp
         )
+
     ) {
 
-        // ====================================
         // CABEÇALHO DO EXERCÍCIO
-        // ====================================
 
         Row(
 
@@ -139,94 +308,173 @@ fun ExercicioTreinoCard(
                 .clickable {
                     expandido = !expandido
                 }
-                .padding(16.dp),
+                .padding(14.dp),
 
             verticalAlignment = Alignment.CenterVertically,
 
             horizontalArrangement =
                 Arrangement.spacedBy(12.dp)
+
         ) {
 
-            Icon(
+            Surface(
 
-                imageVector = if (exercicio.concluido) {
-                    Icons.Outlined.CheckCircle
+                color = if (exercicio.concluido) {
+                    VerdePastel
                 } else {
-                    Icons.Outlined.RadioButtonUnchecked
+                    MusculacaoFundo
                 },
 
-                contentDescription = if (exercicio.concluido) {
-                    "Concluído"
-                } else {
-                    "Pendente"
-                },
+                shape = FormatoIcone
 
-                tint = if (exercicio.concluido) {
-                    RoxoPrincipal
-                } else {
-                    RoxoClaro
-                },
+            ) {
 
-                modifier = Modifier.size(25.dp)
-            )
+                Box(
+
+                    modifier = Modifier.size(46.dp),
+
+                    contentAlignment = Alignment.Center
+
+                ) {
+
+                    Icon(
+
+                        imageVector = if (exercicio.concluido) {
+                            Icons.Outlined.CheckCircle
+                        } else {
+                            Icons.Outlined.FitnessCenter
+                        },
+
+                        contentDescription = if (
+                            exercicio.concluido
+                        ) {
+                            "Concluído"
+                        } else {
+                            "Pendente"
+                        },
+
+                        tint = if (exercicio.concluido) {
+                            VerdeSucesso
+                        } else {
+                            MusculacaoIcone
+                        },
+
+                        modifier = Modifier.size(25.dp)
+                    )
+                }
+            }
 
             Column(
                 modifier = Modifier.weight(1f)
             ) {
 
                 Text(
+
                     text = exercicio.nomeExercicio,
 
-                    style = MaterialTheme.typography.titleMedium,
+                    style = MaterialTheme.typography
+                        .titleMedium,
 
-                    color = TextoPrincipal
+                    color = TextoPrincipal,
+
+                    fontWeight = FontWeight.Bold
                 )
 
-                Spacer(Modifier.height(4.dp))
+                val planejamento =
+                    montarPlanejamento(exercicio)
 
-                Text(
-
-                    text = montarPlanejamento(exercicio),
-
-                    style = MaterialTheme.typography.bodySmall,
-
-                    color = TextoSecundario
-                )
-
-                val realizadas = series.count {
-                    it.concluida
-                }
-
-                if (realizadas > 0) {
+                if (planejamento.isNotBlank()) {
 
                     Spacer(Modifier.height(4.dp))
 
                     Text(
-                        text = "$realizadas de ${series.size} registros concluídos",
 
-                        style = MaterialTheme.typography.labelSmall,
+                        text = planejamento,
+
+                        style = MaterialTheme.typography
+                            .bodySmall,
+
+                        color = TextoSecundario
+                    )
+                }
+
+                if (exercicio.concluido) {
+
+                    Spacer(Modifier.height(5.dp))
+
+                    Text(
+
+                        text = "Exercício concluído",
+
+                        style = MaterialTheme.typography
+                            .labelSmall,
+
+                        color = VerdeSucesso
+                    )
+
+                } else if (realizadas > 0) {
+
+                    Spacer(Modifier.height(6.dp))
+
+                    Text(
+
+                        text = if (exercicio.unilateral) {
+
+                            "$realizadas de ${series.size} registros"
+
+                        } else {
+
+                            "$realizadas de ${series.size} séries"
+                        },
+
+                        style = MaterialTheme.typography
+                            .labelSmall,
 
                         color = RoxoPrincipal
+                    )
+
+                    Spacer(Modifier.height(5.dp))
+
+                    LinearProgressIndicator(
+
+                        progress = {
+
+                            if (series.isEmpty()) {
+                                0f
+                            } else {
+                                realizadas.toFloat() / series.size
+                            }
+                        },
+
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(5.dp),
+
+                        color = RoxoPrincipal,
+
+                        trackColor = LilasPrincipal
                     )
                 }
             }
 
             Icon(
 
-                imageVector = if (expandido) {
-                    Icons.Outlined.ExpandLess
+                imageVector = Icons.Outlined.ExpandMore,
+
+                contentDescription = if (expandido) {
+                    "Recolher exercício"
                 } else {
-                    Icons.Outlined.ExpandMore
+                    "Expandir exercício"
                 },
 
-                contentDescription = "Expandir exercício",
+                tint = TextoSecundario,
 
-                tint = RoxoEscuro
+                modifier = Modifier.rotate(rotacao)
             )
         }
 
         // ====================================
-        // CONTEÚDO EXPANDIDO
+        // DETALHES DO EXERCÍCIO
         // ====================================
 
         AnimatedVisibility(
@@ -237,8 +485,9 @@ fun ExercicioTreinoCard(
 
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp)
+                    .padding(horizontal = 14.dp)
                     .padding(bottom = 16.dp)
+
             ) {
 
                 HorizontalDivider(
@@ -247,135 +496,35 @@ fun ExercicioTreinoCard(
 
                 Spacer(Modifier.height(14.dp))
 
-                // ====================================
-                // HISTÓRICO ANTERIOR
-                // ====================================
+                // HISTÓRICO
 
-                Surface(
+                HistoricoExercicioCard(
 
-                    modifier = Modifier.fillMaxWidth(),
+                    carregado = historicoCarregado,
 
-                    color = LilasClaro,
+                    erro = erroHistorico,
 
-                    shape = FormatoCampo
-                ) {
+                    anteriores = anteriores,
 
-                    Column(
-                        modifier = Modifier.padding(14.dp)
-                    ) {
+                    execucaoAnterior = execucaoAnterior,
 
-                        Text(
-                            text = "Último treino",
-
-                            style = MaterialTheme.typography
-                                .titleSmall,
-
-                            color = RoxoPrincipal
-                        )
-
-                        Spacer(Modifier.height(6.dp))
-
-                        when {
-
-                            !historicoCarregado -> {
-
-                                Text(
-                                    text = "Consultando histórico...",
-                                    color = TextoSecundario,
-                                    style = MaterialTheme.typography.bodySmall
-                                )
-                            }
-
-                            anteriores.isEmpty() -> {
-
-                                Text(
-                                    text = "Primeiro registro deste exercício.",
-                                    color = TextoSecundario,
-                                    style = MaterialTheme.typography.bodySmall
-                                )
-                            }
-
-                            else -> {
-
-                                anteriores.forEach { serie ->
-
-                                    val peso = serie.cargaKg
-                                        ?.toString()
-                                        ?.removeSuffix(".0")
-                                        ?.replace(".", ",")
-
-                                    val lado = when (serie.lado) {
-                                        "DIREITO" -> "D"
-                                        "ESQUERDO" -> "E"
-                                        else -> ""
-                                    }
-
-                                    val cargaTexto =
-                                        if (peso != null) {
-                                            "$peso kg × "
-                                        } else {
-                                            ""
-                                        }
-
-                                    Text(
-
-                                        text =
-                                            "${serie.numeroSerie}$lado. " +
-                                                    "$cargaTexto${serie.repeticoes ?: "—"} reps",
-
-                                        color = TextoPrincipal,
-
-                                        style = MaterialTheme.typography
-                                            .bodyMedium
-                                    )
-                                }
-
-                                execucaoAnterior?.esforco?.let {
-
-                                    Spacer(Modifier.height(6.dp))
-
-                                    Text(
-
-                                        text = "Esforço anterior: $it/10",
-
-                                        color = TextoSecundario,
-
-                                        style = MaterialTheme.typography
-                                            .bodySmall
-                                    )
-                                }
-
-                                execucaoAnterior?.observacoes?.let {
-
-                                    if (it.isNotBlank()) {
-
-                                        Spacer(Modifier.height(6.dp))
-
-                                        Text(
-                                            text = it,
-
-                                            color = TextoSecundario,
-
-                                            style = MaterialTheme.typography
-                                                .bodySmall
-                                        )
-                                    }
-                                }
-                            }
-                        }
+                    aoTentarNovamente = {
+                        tentativaHistorico++
                     }
-                }
+                )
 
                 Spacer(Modifier.height(18.dp))
 
-                // ====================================
-                // SÉRIES DE HOJE
-                // ====================================
+                // TREINO ATUAL
 
                 Text(
+
                     text = "Treino de hoje",
 
-                    style = MaterialTheme.typography.titleSmall,
+                    style = MaterialTheme.typography
+                        .titleMedium,
+
+                    fontWeight = FontWeight.Bold,
 
                     color = TextoPrincipal
                 )
@@ -385,94 +534,46 @@ fun ExercicioTreinoCard(
                     Spacer(Modifier.height(4.dp))
 
                     Text(
-                        text = "Peso por halter",
+                        text = "Informe o peso de cada halter.",
 
                         color = TextoSecundario,
 
-                        style = MaterialTheme.typography.bodySmall
+                        style = MaterialTheme.typography
+                            .bodySmall
+                    )
+                }
+
+                if (exercicio.unilateral) {
+
+                    Spacer(Modifier.height(4.dp))
+
+                    Text(
+                        text = "D = direito   •   E = esquerdo",
+
+                        color = TextoSecundario,
+
+                        style = MaterialTheme.typography
+                            .bodySmall
                     )
                 }
 
                 Spacer(Modifier.height(12.dp))
 
-                Surface(
+                CabecalhoSeriesTreino()
 
-                    modifier = Modifier.fillMaxWidth(),
+                Spacer(Modifier.height(10.dp))
 
-                    color = LilasPrincipal,
-
-                    shape = FormatoIcone
-                ) {
-
-                    Row(
-
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 10.dp),
-
-                        verticalAlignment =
-                            Alignment.CenterVertically,
-
-                        horizontalArrangement =
-                            Arrangement.spacedBy(8.dp)
-                    ) {
-
-                        Text(
-                            text = "Nº",
-
-                            modifier = Modifier.width(32.dp),
-
-                            style = MaterialTheme.typography
-                                .labelMedium,
-
-                            textAlign =
-                                androidx.compose.ui.text.style
-                                    .TextAlign.Center,
-
-                            color = RoxoEscuro
-                        )
-
-                        Text(
-                            text = "Kg",
-
-                            modifier = Modifier.weight(1f),
-
-                            style = MaterialTheme.typography
-                                .labelMedium,
-
-                            textAlign =
-                                androidx.compose.ui.text.style
-                                    .TextAlign.Center,
-
-                            color = RoxoEscuro
-                        )
-
-                        Text(
-                            text = "Reps.",
-
-                            modifier = Modifier.weight(1f),
-
-                            style = MaterialTheme.typography
-                                .labelMedium,
-
-                            textAlign =
-                                androidx.compose.ui.text.style
-                                    .TextAlign.Center,
-
-                            color = RoxoEscuro
-                        )
-
-                        Spacer(Modifier.width(48.dp))
-                    }
-                }
-
-                Spacer(Modifier.height(8.dp))
+                // ====================================
+                // SÉRIES
+                // ====================================
 
                 series.forEach { serie ->
 
                     key(serie.id) {
 
-                        val serieAnterior = series.find {
+                        // Série anterior do treino atual
+
+                        val serieAnteriorHoje = series.find {
 
                             it.numeroSerie ==
                                     serie.numeroSerie - 1 &&
@@ -480,11 +581,41 @@ fun ExercicioTreinoCard(
                                     it.lado == serie.lado
                         }
 
+                        // Mesma série do treino anterior
+
+                        val referencia = anteriores.find {
+
+                            it.numeroSerie == serie.numeroSerie &&
+
+                                    it.lado == serie.lado &&
+
+                                    it.tipoSerie == serie.tipoSerie
+                        }
+
+                        val referenciaCompativel =
+                            referencia != null &&
+                                    execucaoAnterior?.tipoCarga ==
+                                    exercicio.tipoCarga
+
+                        if (
+                            referencia != null &&
+                            referenciaCompativel
+                        ) {
+
+                            ReferenciaSerieAnterior(
+                                serie = referencia
+                            )
+
+                            Spacer(Modifier.height(6.dp))
+                        }
+
+                        // CAMPOS DE REGISTRO
+
                         SerieTreinoCard(
 
                             serie = serie,
 
-                            serieAnterior = serieAnterior,
+                            serieAnterior = serieAnteriorHoje,
 
                             habilitado = editavel,
 
@@ -501,23 +632,60 @@ fun ExercicioTreinoCard(
                             }
                         )
 
-                        Spacer(Modifier.height(8.dp))
+                        // COMPARAÇÃO DE EVOLUÇÃO
+
+                        if (
+                            serie.concluida &&
+                            referencia != null &&
+                            referenciaCompativel
+                        ) {
+
+                            Spacer(Modifier.height(6.dp))
+
+                            ComparacaoSerieTreino(
+
+                                atual = serie,
+
+                                anterior = referencia
+                            )
+                        }
+
+                        Spacer(Modifier.height(12.dp))
                     }
                 }
 
+                // ADICIONAR SÉRIE
+
                 if (editavel) {
 
-                    TextButton(
+                    OutlinedButton(
 
                         onClick = {
                             vm.adicionarSerie(exercicio.id)
-                        }
+                        },
+
+                        modifier = Modifier.fillMaxWidth(),
+
+                        shape = FormatoBotao,
+
+                        border = BorderStroke(
+                            1.dp,
+                            LilasMedio
+                        ),
+
+                        colors = ButtonDefaults.outlinedButtonColors(
+                            containerColor = FundoCard,
+                            contentColor = RoxoPrincipal
+                        )
+
                     ) {
 
                         Icon(
-                            Icons.Outlined.Add,
+                            imageVector = Icons.Outlined.Add,
+
                             contentDescription = null,
-                            modifier = Modifier.size(18.dp)
+
+                            modifier = Modifier.size(19.dp)
                         )
 
                         Spacer(Modifier.width(6.dp))
@@ -526,7 +694,7 @@ fun ExercicioTreinoCard(
                     }
                 }
 
-                Spacer(Modifier.height(14.dp))
+                Spacer(Modifier.height(18.dp))
 
                 HorizontalDivider(
                     color = LilasBorda
@@ -535,7 +703,7 @@ fun ExercicioTreinoCard(
                 Spacer(Modifier.height(18.dp))
 
                 // ====================================
-                // ESFORÇO GERAL
+                // ESFORÇO
                 // ====================================
 
                 Row(
@@ -543,14 +711,15 @@ fun ExercicioTreinoCard(
                     modifier = Modifier.fillMaxWidth(),
 
                     verticalAlignment =
-                        Alignment.CenterVertically,
+                        Alignment.CenterVertically
 
-                    horizontalArrangement =
-                        Arrangement.SpaceBetween
                 ) {
 
                     Text(
+
                         text = "Esforço geral",
+
+                        modifier = Modifier.weight(1f),
 
                         style = MaterialTheme.typography
                             .titleSmall,
@@ -558,15 +727,30 @@ fun ExercicioTreinoCard(
                         color = TextoPrincipal
                     )
 
-                    Text(
-                        text = esforco?.let {
-                            "$it/10"
-                        } ?: "—",
+                    Surface(
 
-                        fontWeight = FontWeight.Bold,
+                        shape = FormatoIndicador,
 
-                        color = RoxoPrincipal
-                    )
+                        color = LilasPrincipal
+
+                    ) {
+
+                        Text(
+
+                            text = esforco?.let {
+                                "$it/10"
+                            } ?: "—",
+
+                            modifier = Modifier.padding(
+                                horizontal = 12.dp,
+                                vertical = 6.dp
+                            ),
+
+                            fontWeight = FontWeight.Bold,
+
+                            color = RoxoPrincipal
+                        )
+                    }
                 }
 
                 Slider(
@@ -576,7 +760,6 @@ fun ExercicioTreinoCard(
                     enabled = editavel,
 
                     onValueChange = { valor ->
-
                         esforco = valor.roundToInt()
                     },
 
@@ -608,18 +791,25 @@ fun ExercicioTreinoCard(
 
                     horizontalArrangement =
                         Arrangement.SpaceBetween
+
                 ) {
 
                     Text(
                         text = "Muito fácil",
+
                         color = TextoSecundario,
-                        style = MaterialTheme.typography.bodySmall
+
+                        style = MaterialTheme.typography
+                            .bodySmall
                     )
 
                     Text(
                         text = "Máximo",
+
                         color = TextoSecundario,
-                        style = MaterialTheme.typography.bodySmall
+
+                        style = MaterialTheme.typography
+                            .bodySmall
                     )
                 }
 
@@ -674,7 +864,7 @@ fun ExercicioTreinoCard(
                 Spacer(Modifier.height(18.dp))
 
                 // ====================================
-                // CONCLUSÃO
+                // CONCLUSÃO DO EXERCÍCIO
                 // ====================================
 
                 if (exercicio.concluido) {
@@ -703,6 +893,7 @@ fun ExercicioTreinoCard(
                         onClick = {
 
                             vm.concluirExercicio(
+
                                 exercicioRealizadoId =
                                     exercicio.id,
 
@@ -719,7 +910,712 @@ fun ExercicioTreinoCard(
 }
 
 // ============================================
-// FORMATAÇÃO DO PLANEJAMENTO
+// HISTÓRICO DO EXERCÍCIO
+// ============================================
+
+@Composable
+private fun HistoricoExercicioCard(
+    carregado: Boolean,
+    erro: Boolean,
+    anteriores: List<SerieRealizada>,
+    execucaoAnterior: ExercicioRealizado?,
+    aoTentarNovamente: () -> Unit
+) {
+
+    var mostrarDetalhes by rememberSaveable {
+        mutableStateOf(false)
+    }
+
+    Surface(
+
+        modifier = Modifier.fillMaxWidth(),
+
+        color = LilasClaro,
+
+        shape = FormatoCampo
+
+    ) {
+
+        Column(
+            modifier = Modifier.padding(14.dp)
+        ) {
+
+            Row(
+
+                modifier = Modifier.fillMaxWidth(),
+
+                verticalAlignment =
+                    Alignment.CenterVertically,
+
+                horizontalArrangement =
+                    Arrangement.spacedBy(8.dp)
+
+            ) {
+
+                Icon(
+                    imageVector = Icons.Outlined.History,
+
+                    contentDescription = null,
+
+                    tint = RoxoPrincipal,
+
+                    modifier = Modifier.size(21.dp)
+                )
+
+                Text(
+
+                    text = "Último treino",
+
+                    modifier = Modifier.weight(1f),
+
+                    style = MaterialTheme.typography
+                        .titleSmall,
+
+                    color = RoxoPrincipal,
+
+                    fontWeight = FontWeight.Bold
+                )
+            }
+
+            Spacer(Modifier.height(10.dp))
+
+            when {
+
+                erro -> {
+
+                    Text(
+                        text = "Não foi possível consultar o histórico.",
+
+                        color = TextoSecundario,
+
+                        style = MaterialTheme.typography.bodySmall
+                    )
+
+                    TextButton(
+                        onClick = aoTentarNovamente
+                    ) {
+                        Text("Tentar novamente")
+                    }
+                }
+
+                !carregado -> {
+
+                    Text(
+                        text = "Consultando histórico...",
+
+                        color = TextoSecundario,
+
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
+
+                execucaoAnterior == null -> {
+
+                    Text(
+                        text = "Primeiro registro deste exercício.",
+
+                        color = TextoSecundario,
+
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                }
+
+                else -> {
+
+                    val efetivas = anteriores.filter {
+                        it.tipoSerie == "EFETIVA"
+                    }
+
+                    val maiorCarga = efetivas
+                        .mapNotNull { it.cargaKg }
+                        .maxOrNull()
+
+                    val totalRepeticoes = efetivas
+                        .mapNotNull { it.repeticoes }
+                        .sum()
+
+                    if (efetivas.isNotEmpty()) {
+
+                        Row(
+
+                            modifier = Modifier.fillMaxWidth(),
+
+                            horizontalArrangement =
+                                Arrangement.spacedBy(10.dp)
+
+                        ) {
+
+                            IndicadorHistoricoExercicio(
+
+                                titulo = if (
+                                    execucaoAnterior.tipoCarga ==
+                                    "POR_HALTER"
+                                ) {
+                                    "Máx. por halter"
+                                } else {
+                                    "Maior carga"
+                                },
+
+                                valor = maiorCarga?.let {
+                                    "${formatarCargaTreino(it)} kg"
+                                } ?: "—",
+
+                                modifier = Modifier.weight(1f)
+                            )
+
+                            IndicadorHistoricoExercicio(
+
+                                titulo = "Repetições",
+
+                                valor = if (
+                                    efetivas.any {
+                                        it.repeticoes != null
+                                    }
+                                ) {
+                                    totalRepeticoes.toString()
+                                } else {
+                                    "—"
+                                },
+
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
+
+                    } else {
+
+                        Text(
+                            text = "Sem séries efetivas concluídas.",
+
+                            color = TextoSecundario,
+
+                            style = MaterialTheme.typography
+                                .bodySmall
+                        )
+                    }
+
+                    execucaoAnterior.esforco?.let {
+
+                        Spacer(Modifier.height(10.dp))
+
+                        Text(
+
+                            text = "Esforço anterior: $it/10",
+
+                            color = TextoSecundario,
+
+                            style = MaterialTheme.typography
+                                .bodyMedium
+                        )
+                    }
+
+                    execucaoAnterior.observacoes
+                        ?.takeIf {
+                            it.isNotBlank()
+                        }
+                        ?.let {
+
+                            Spacer(Modifier.height(8.dp))
+
+                            Text(
+                                text = it,
+
+                                color = TextoSecundario,
+
+                                style = MaterialTheme.typography
+                                    .bodyMedium
+                            )
+                        }
+
+                    if (anteriores.isNotEmpty()) {
+
+                        TextButton(
+
+                            onClick = {
+                                mostrarDetalhes =
+                                    !mostrarDetalhes
+                            },
+
+                            contentPadding = PaddingValues(
+                                horizontal = 0.dp
+                            )
+
+                        ) {
+
+                            Icon(
+
+                                imageVector = if (
+                                    mostrarDetalhes
+                                ) {
+                                    Icons.Outlined.ExpandLess
+                                } else {
+                                    Icons.Outlined.ExpandMore
+                                },
+
+                                contentDescription = null,
+
+                                modifier = Modifier.size(18.dp)
+                            )
+
+                            Spacer(Modifier.width(5.dp))
+
+                            Text(
+                                if (mostrarDetalhes) {
+                                    "Ocultar séries"
+                                } else {
+                                    "Ver todas as séries"
+                                }
+                            )
+                        }
+
+                        AnimatedVisibility(
+                            visible = mostrarDetalhes
+                        ) {
+
+                            Column(
+
+                                verticalArrangement =
+                                    Arrangement.spacedBy(8.dp)
+
+                            ) {
+
+                                anteriores.forEach { serie ->
+
+                                    Row(
+
+                                        modifier = Modifier
+                                            .fillMaxWidth(),
+
+                                        verticalAlignment =
+                                            Alignment.CenterVertically,
+
+                                        horizontalArrangement =
+                                            Arrangement.spacedBy(8.dp)
+
+                                    ) {
+
+                                        Text(
+
+                                            text =
+                                                "Série ${identificarSerie(serie)}",
+
+                                            modifier =
+                                                Modifier.weight(1f),
+
+                                            style = MaterialTheme
+                                                .typography.bodySmall,
+
+                                            color = TextoSecundario
+                                        )
+
+                                        Text(
+
+                                            text =
+                                                resumoSerieTreino(serie),
+
+                                            style = MaterialTheme
+                                                .typography.labelMedium,
+
+                                            color = TextoPrincipal
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+// ============================================
+// INDICADORES DO HISTÓRICO
+// ============================================
+
+@Composable
+private fun IndicadorHistoricoExercicio(
+    titulo: String,
+    valor: String,
+    modifier: Modifier = Modifier
+) {
+
+    Surface(
+
+        modifier = modifier,
+
+        color = FundoCard,
+
+        shape = FormatoIcone
+
+    ) {
+
+        Column(
+            modifier = Modifier.padding(12.dp)
+        ) {
+
+            Text(
+
+                text = titulo,
+
+                style = MaterialTheme.typography.bodySmall,
+
+                color = TextoSecundario
+            )
+
+            Spacer(Modifier.height(5.dp))
+
+            Text(
+
+                text = valor,
+
+                style = MaterialTheme.typography.titleLarge,
+
+                color = RoxoPrincipal,
+
+                fontWeight = FontWeight.Bold
+            )
+        }
+    }
+}
+
+// ============================================
+// CABEÇALHO DAS SÉRIES
+// ============================================
+
+@Composable
+private fun CabecalhoSeriesTreino() {
+
+    Surface(
+
+        modifier = Modifier.fillMaxWidth(),
+
+        color = LilasPrincipal,
+
+        shape = FormatoIcone
+
+    ) {
+
+        Row(
+
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 10.dp),
+
+            verticalAlignment = Alignment.CenterVertically,
+
+            horizontalArrangement =
+                Arrangement.spacedBy(8.dp)
+
+        ) {
+
+            Text(
+
+                text = "Nº",
+
+                modifier = Modifier.width(32.dp),
+
+                style = MaterialTheme.typography.labelMedium,
+
+                textAlign = TextAlign.Center,
+
+                color = TextoPrincipal
+            )
+
+            Text(
+
+                text = "Kg",
+
+                modifier = Modifier.weight(1f),
+
+                style = MaterialTheme.typography.labelMedium,
+
+                textAlign = TextAlign.Center,
+
+                color = TextoPrincipal
+            )
+
+            Text(
+
+                text = "Reps.",
+
+                modifier = Modifier.weight(1f),
+
+                style = MaterialTheme.typography.labelMedium,
+
+                textAlign = TextAlign.Center,
+
+                color = TextoPrincipal
+            )
+
+            Spacer(Modifier.width(48.dp))
+        }
+    }
+}
+
+// ============================================
+// REFERÊNCIA DA SÉRIE ANTERIOR
+// ============================================
+
+@Composable
+private fun ReferenciaSerieAnterior(
+    serie: SerieRealizada
+) {
+
+    Row(
+
+        modifier = Modifier.fillMaxWidth(),
+
+        verticalAlignment = Alignment.CenterVertically,
+
+        horizontalArrangement =
+            Arrangement.spacedBy(6.dp)
+
+    ) {
+
+        Icon(
+
+            imageVector = Icons.Outlined.History,
+
+            contentDescription = null,
+
+            tint = RoxoMedio,
+
+            modifier = Modifier.size(16.dp)
+        )
+
+        Text(
+
+            text = "Anterior: ${resumoSerieTreino(serie)}",
+
+            style = MaterialTheme.typography.bodySmall,
+
+            color = TextoSecundario
+        )
+    }
+}
+
+// ============================================
+// COMPARAÇÃO DE DESEMPENHO
+// ============================================
+
+@Composable
+private fun ComparacaoSerieTreino(
+    atual: SerieRealizada,
+    anterior: SerieRealizada
+) {
+
+    val cargaAtual = atual.cargaKg
+    val cargaAnterior = anterior.cargaKg
+
+    val repsAtual = atual.repeticoes
+    val repsAnterior = anterior.repeticoes
+
+    val diferencaCarga = if (
+        cargaAtual != null &&
+        cargaAnterior != null
+    ) {
+
+        BigDecimal.valueOf(cargaAtual)
+            .subtract(
+                BigDecimal.valueOf(cargaAnterior)
+            )
+
+    } else {
+
+        null
+    }
+
+    val diferencaReps = if (
+        repsAtual != null &&
+        repsAnterior != null
+    ) {
+
+        repsAtual - repsAnterior
+
+    } else {
+
+        null
+    }
+
+    if (
+        diferencaCarga == null &&
+        diferencaReps == null
+    ) {
+        return
+    }
+
+    val mudouCarga =
+        diferencaCarga != null &&
+                diferencaCarga.signum() != 0
+
+    val mudouReps =
+        diferencaReps != null &&
+                diferencaReps != 0
+
+    Column(
+
+        modifier = Modifier.fillMaxWidth(),
+
+        verticalArrangement =
+            Arrangement.spacedBy(5.dp)
+
+    ) {
+
+        if (mudouCarga && diferencaCarga != null) {
+
+            val positiva = diferencaCarga.signum() > 0
+
+            val valor = diferencaCarga
+                .stripTrailingZeros()
+                .toPlainString()
+                .replace(".", ",")
+
+            IndicadorComparacaoTreino(
+
+                texto = if (positiva) {
+                    "+$valor kg"
+                } else {
+                    "$valor kg"
+                },
+
+                direcao = diferencaCarga.signum()
+            )
+        }
+
+        if (mudouReps && diferencaReps != null) {
+
+            val unidade = if (
+                kotlin.math.abs(diferencaReps) == 1
+            ) {
+                "repetição"
+            } else {
+                "repetições"
+            }
+
+            IndicadorComparacaoTreino(
+
+                texto = if (diferencaReps > 0) {
+                    "+$diferencaReps $unidade"
+                } else {
+                    "$diferencaReps $unidade"
+                },
+
+                direcao = diferencaReps
+            )
+        }
+
+        if (!mudouCarga && !mudouReps) {
+
+            IndicadorComparacaoTreino(
+
+                texto = when {
+
+                    diferencaCarga != null &&
+                            diferencaReps != null ->
+                        "Carga e repetições mantidas"
+
+                    diferencaCarga != null ->
+                        "Carga mantida"
+
+                    else ->
+                        "Repetições mantidas"
+                },
+
+                direcao = 0
+            )
+        }
+    }
+}
+
+// ============================================
+// INDICADOR VISUAL DE EVOLUÇÃO
+// ============================================
+
+@Composable
+private fun IndicadorComparacaoTreino(
+    texto: String,
+    direcao: Int
+) {
+
+    val fundo = when {
+
+        direcao > 0 -> VerdeSucessoClaro
+
+        direcao < 0 -> AzulInformacaoClaro
+
+        else -> LilasClaro
+    }
+
+    val cor = when {
+
+        direcao > 0 -> VerdeSucesso
+
+        direcao < 0 -> AzulInformacao
+
+        else -> RoxoPrincipal
+    }
+
+    val icone = when {
+
+        direcao > 0 ->
+            Icons.Outlined.ArrowUpward
+
+        direcao < 0 ->
+            Icons.Outlined.ArrowDownward
+
+        else ->
+            Icons.Outlined.Remove
+    }
+
+    Surface(
+
+        color = fundo,
+
+        shape = FormatoIndicador
+
+    ) {
+
+        Row(
+
+            modifier = Modifier.padding(
+                horizontal = 11.dp,
+                vertical = 6.dp
+            ),
+
+            verticalAlignment = Alignment.CenterVertically,
+
+            horizontalArrangement =
+                Arrangement.spacedBy(5.dp)
+
+        ) {
+
+            Icon(
+
+                imageVector = icone,
+
+                contentDescription = null,
+
+                tint = cor,
+
+                modifier = Modifier.size(15.dp)
+            )
+
+            Text(
+
+                text = texto,
+
+                color = cor,
+
+                fontWeight = FontWeight.SemiBold,
+
+                style = MaterialTheme.typography.labelSmall
+            )
+        }
+    }
+}
+
+// ============================================
+// PLANEJAMENTO DO EXERCÍCIO
 // ============================================
 
 private fun montarPlanejamento(
@@ -729,10 +1625,18 @@ private fun montarPlanejamento(
     val partes = mutableListOf<String>()
 
     exercicio.seriesPlanejadas?.let {
-        partes.add("$it séries")
+
+        partes.add(
+            if (it == 1) {
+                "1 série"
+            } else {
+                "$it séries"
+            }
+        )
     }
 
     val minimo = exercicio.repeticoesMinimas
+
     val maximo = exercicio.repeticoesMaximas
 
     when {
@@ -755,11 +1659,16 @@ private fun montarPlanejamento(
 
     exercicio.cargaPlanejada?.let {
 
-        val peso = it.toString()
-            .removeSuffix(".0")
-            .replace(".", ",")
+        val peso = formatarCargaTreino(it)
 
-        partes.add("$peso kg")
+        partes.add(
+
+            if (exercicio.tipoCarga == "POR_HALTER") {
+                "$peso kg/halter"
+            } else {
+                "$peso kg"
+            }
+        )
     }
 
     return partes.joinToString(" • ")

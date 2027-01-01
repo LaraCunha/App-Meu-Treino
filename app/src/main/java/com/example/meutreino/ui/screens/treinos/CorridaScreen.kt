@@ -12,6 +12,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -29,11 +30,18 @@ import java.util.Locale
 import kotlin.math.roundToInt
 
 // ============================================
+// CORES DA CORRIDA
+// ============================================
+
+private val AzulCorrida = Color(0xFF527FAE)
+private val AzulCorridaClaro = Color(0xFFEAF3FA)
+private val AzulCorridaBorda = Color(0xFFD9E7F2)
+
+// ============================================
 // FUNÇÕES DE FORMATAÇÃO
 // ============================================
 
 private fun tempoCorrida(segundos: Int): String {
-
     val minutos = segundos / 60
     val restante = segundos % 60
 
@@ -46,7 +54,6 @@ private fun tempoCorrida(segundos: Int): String {
 }
 
 private fun decimalCorrida(valor: Double): String {
-
     return String.format(
         Locale.forLanguageTag("pt-BR"),
         "%.2f",
@@ -55,7 +62,6 @@ private fun decimalCorrida(valor: Double): String {
 }
 
 private fun nomeTipoCorrida(tipo: String): String {
-
     return when (tipo) {
         "AQUECIMENTO" -> "Aquecimento"
         "CAMINHADA" -> "Caminhada"
@@ -72,6 +78,14 @@ private val tiposCorrida = listOf(
     "DESACELERACAO"
 )
 
+private fun iconeIntervalo(tipo: String) = when (tipo) {
+    "AQUECIMENTO" -> Icons.Outlined.LocalFireDepartment
+    "CAMINHADA" -> Icons.Outlined.DirectionsWalk
+    "CORRIDA" -> Icons.Outlined.DirectionsRun
+    "DESACELERACAO" -> Icons.Outlined.SelfImprovement
+    else -> Icons.Outlined.Timer
+}
+
 // ============================================
 // TELA PRINCIPAL
 // ============================================
@@ -81,7 +95,6 @@ fun CorridaScreen(
     container: AppContainer,
     modifier: Modifier = Modifier
 ) {
-
     val context = LocalContext.current
 
     val vm: CorridaViewModel = viewModel {
@@ -100,7 +113,6 @@ fun CorridaScreen(
     }
 
     LaunchedEffect(vm.mensagem) {
-
         vm.mensagem?.let {
             snackbar.showSnackbar(it)
             vm.limparMensagem()
@@ -115,114 +127,150 @@ fun CorridaScreen(
         }
     }
 
-    Box(
-        modifier = modifier.fillMaxSize()
+    val esquema = MaterialTheme.colorScheme.copy(
+        primary = AzulCorrida,
+        primaryContainer = AzulCorridaClaro,
+        onPrimary = Color.White,
+        onPrimaryContainer = AzulCorrida
+    )
+
+    MaterialTheme(
+        colorScheme = esquema,
+        typography = MaterialTheme.typography,
+        shapes = MaterialTheme.shapes
     ) {
+        Box(
+            modifier = modifier.fillMaxSize()
+        ) {
+            when (vm.tela) {
+                TelaCorrida.LISTA -> {
+                    ListaCorridas(vm)
+                }
 
-        when (vm.tela) {
-
-            TelaCorrida.LISTA -> {
-                ListaCorridas(vm)
-            }
-
-            TelaCorrida.FORMULARIO -> {
-                FormularioCorrida(
-                    vm = vm,
-                    registro = false,
-                    aoFechar = {
-                        confirmarSaida = true
-                    }
-                )
-            }
-
-            TelaCorrida.REGISTRO -> {
-                FormularioCorrida(
-                    vm = vm,
-                    registro = true,
-                    aoFechar = {
-                        confirmarSaida = true
-                    }
-                )
-            }
-        }
-
-        SnackbarHost(
-            hostState = snackbar,
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .padding(12.dp)
-        )
-    }
-
-    if (confirmarSaida) {
-
-        AlertDialog(
-            onDismissRequest = {
-                confirmarSaida = false
-            },
-
-            containerColor = FundoCard,
-            shape = FormatoModal,
-
-            title = {
-                Text("Descartar alterações?")
-            },
-
-            text = {
-                Text(
-                    "Os dados que ainda não foram salvos serão perdidos."
-                )
-            },
-
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        confirmarSaida = false
-                        vm.voltar()
-                    }
-                ) {
-                    Text(
-                        "Descartar",
-                        color = VermelhoErro
+                TelaCorrida.FORMULARIO -> {
+                    FormularioCorrida(
+                        vm = vm,
+                        registro = false,
+                        aoFechar = {
+                            confirmarSaida = true
+                        }
                     )
                 }
-            },
 
-            dismissButton = {
-                TextButton(
-                    onClick = {
-                        confirmarSaida = false
+                TelaCorrida.REGISTRO -> {
+                    FormularioCorrida(
+                        vm = vm,
+                        registro = true,
+                        aoFechar = {
+                            confirmarSaida = true
+                        }
+                    )
+                }
+            }
+
+            SnackbarHost(
+                hostState = snackbar,
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(12.dp)
+            )
+        }
+
+        if (confirmarSaida) {
+            AlertDialog(
+                onDismissRequest = {
+                    confirmarSaida = false
+                },
+                containerColor = FundoCard,
+                shape = FormatoModal,
+                title = {
+                    Text("Descartar alterações?")
+                },
+                text = {
+                    Text(
+                        "Os dados que ainda não foram salvos serão perdidos."
+                    )
+                },
+                confirmButton = {
+                    TextButton(
+                        onClick = {
+                            confirmarSaida = false
+                            vm.voltar()
+                        }
+                    ) {
+                        Text(
+                            "Descartar",
+                            color = VermelhoErro
+                        )
                     }
-                ) {
-                    Text("Continuar editando")
+                },
+                dismissButton = {
+                    TextButton(
+                        onClick = {
+                            confirmarSaida = false
+                        }
+                    ) {
+                        Text("Continuar editando")
+                    }
                 }
-            }
-        )
+            )
+        }
+
+        vm.erro?.let { mensagem ->
+            AlertDialog(
+                onDismissRequest = vm::limparErro,
+                containerColor = FundoCard,
+                shape = FormatoModal,
+                title = {
+                    Text("Ops!")
+                },
+                text = {
+                    Text(mensagem)
+                },
+                confirmButton = {
+                    TextButton(
+                        onClick = vm::limparErro
+                    ) {
+                        Text("Entendi")
+                    }
+                }
+            )
+        }
     }
+}
 
-    vm.erro?.let { mensagem ->
+// ============================================
+// BOTÃO PRINCIPAL DA CORRIDA
+// ============================================
 
-        AlertDialog(
-            onDismissRequest = vm::limparErro,
-            containerColor = FundoCard,
-            shape = FormatoModal,
-
-            title = {
-                Text("Ops!")
-            },
-
-            text = {
-                Text(mensagem)
-            },
-
-            confirmButton = {
-                TextButton(
-                    onClick = vm::limparErro
-                ) {
-                    Text("Entendi")
-                }
-            }
+@Composable
+private fun BotaoAzulCorrida(
+    texto: String,
+    icone: androidx.compose.ui.graphics.vector.ImageVector,
+    habilitado: Boolean = true,
+    onClick: () -> Unit
+) {
+    Button(
+        onClick = onClick,
+        enabled = habilitado,
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 52.dp),
+        shape = FormatoBotao,
+        colors = ButtonDefaults.buttonColors(
+            containerColor = AzulCorrida,
+            contentColor = Color.White
         )
+    ) {
+        Icon(
+            imageVector = icone,
+            contentDescription = null,
+            modifier = Modifier.size(20.dp)
+        )
+
+        Spacer(Modifier.width(8.dp))
+
+        Text(texto)
     }
 }
 
@@ -234,7 +282,6 @@ fun CorridaScreen(
 private fun ListaCorridas(
     vm: CorridaViewModel
 ) {
-
     val historico by vm.historico
         .collectAsStateWithLifecycle()
 
@@ -244,16 +291,60 @@ private fun ListaCorridas(
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-
         verticalArrangement = Arrangement.spacedBy(14.dp),
-
         contentPadding = PaddingValues(
             bottom = 32.dp
         )
     ) {
+        item {
+            CardApp(
+                corFundo = AzulCorridaClaro
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Surface(
+                        color = Color.White,
+                        shape = FormatoIcone
+                    ) {
+                        Box(
+                            modifier = Modifier.size(52.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                Icons.Outlined.DirectionsRun,
+                                contentDescription = null,
+                                tint = AzulCorrida,
+                                modifier = Modifier.size(30.dp)
+                            )
+                        }
+                    }
+
+                    Spacer(Modifier.width(14.dp))
+
+                    Column(
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Text(
+                            text = "Minhas corridas",
+                            style = MaterialTheme.typography.titleLarge,
+                            color = AzulCorrida
+                        )
+
+                        Spacer(Modifier.height(4.dp))
+
+                        Text(
+                            text = "Organize seus intervalos e acompanhe sua evolução.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = TextoSecundario
+                        )
+                    }
+                }
+            }
+        }
 
         item {
-            BotaoPrincipal(
+            BotaoAzulCorrida(
                 texto = "Nova ficha de corrida",
                 icone = Icons.Outlined.Add,
                 onClick = vm::novaFicha
@@ -263,11 +354,9 @@ private fun ListaCorridas(
         item {
             OutlinedButton(
                 onClick = vm::corridaLivre,
-
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(min = 52.dp),
-
                 shape = FormatoBotao
             ) {
                 Icon(
@@ -283,19 +372,16 @@ private fun ListaCorridas(
 
         item {
             TituloSecao(
-                titulo = "Minhas corridas"
+                titulo = "Fichas de corrida"
             )
         }
 
         if (vm.fichas.isEmpty()) {
-
             item {
                 EstadoVazio(
                     titulo = "Nenhuma ficha de corrida",
-
                     descricao =
                         "Monte seus intervalos de caminhada e corrida.",
-
                     icone = Icons.Outlined.DirectionsRun
                 )
             }
@@ -305,29 +391,22 @@ private fun ListaCorridas(
             items = vm.fichas,
             key = { it.id }
         ) { ficha ->
-
             CardFichaCorrida(
                 ficha = ficha,
-
                 aoRegistrar = {
                     vm.registrarCorrida(ficha)
                 },
-
                 aoEditar = {
                     vm.editarFicha(ficha)
                 },
-
                 aoDuplicar = {
                     vm.duplicarFicha(ficha)
                 },
-
                 aoExcluir = {
                     excluir = ficha
                 }
             )
         }
-
-        // HISTÓRICO
 
         item {
             Spacer(Modifier.height(6.dp))
@@ -338,14 +417,11 @@ private fun ListaCorridas(
         }
 
         if (historico.isEmpty()) {
-
             item {
                 EstadoVazio(
                     titulo = "Nenhuma corrida registrada",
-
                     descricao =
                         "Suas corridas realizadas aparecerão aqui.",
-
                     icone = Icons.Outlined.History
                 )
             }
@@ -355,19 +431,26 @@ private fun ListaCorridas(
             items = historico.asReversed(),
             key = { "historico_${it.corridaId}" }
         ) { corrida ->
-
             CardApp {
-
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-
-                    Icon(
-                        Icons.Outlined.DirectionsRun,
-                        contentDescription = null,
-                        tint = RoxoPrincipal
-                    )
+                    Surface(
+                        color = AzulCorridaClaro,
+                        shape = FormatoIcone
+                    ) {
+                        Box(
+                            modifier = Modifier.size(42.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                Icons.Outlined.DirectionsRun,
+                                contentDescription = null,
+                                tint = AzulCorrida
+                            )
+                        }
+                    }
 
                     Spacer(Modifier.width(10.dp))
 
@@ -377,7 +460,6 @@ private fun ListaCorridas(
                                 "dd/MM/yyyy"
                             )
                         ),
-
                         style = MaterialTheme.typography.titleMedium,
                         color = TextoPrincipal,
                         modifier = Modifier.weight(1f)
@@ -387,8 +469,7 @@ private fun ListaCorridas(
                         text = tempoCorrida(
                             corrida.tempoTotal.toInt()
                         ),
-
-                        color = RoxoPrincipal,
+                        color = AzulCorrida,
                         style = MaterialTheme.typography.titleMedium
                     )
                 }
@@ -427,15 +508,12 @@ private fun ListaCorridas(
     }
 
     excluir?.let { ficha ->
-
         AlertDialog(
             onDismissRequest = {
                 excluir = null
             },
-
             containerColor = FundoCard,
             shape = FormatoModal,
-
             icon = {
                 Icon(
                     Icons.Outlined.DeleteOutline,
@@ -443,11 +521,9 @@ private fun ListaCorridas(
                     tint = VermelhoErro
                 )
             },
-
             title = {
                 Text("Excluir ficha de corrida?")
             },
-
             text = {
                 Text(
                     "A ficha ${ficha.nome} será excluída " +
@@ -455,7 +531,6 @@ private fun ListaCorridas(
                             "continuarão salvas no histórico."
                 )
             },
-
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -469,7 +544,6 @@ private fun ListaCorridas(
                     )
                 }
             },
-
             dismissButton = {
                 TextButton(
                     onClick = {
@@ -495,7 +569,6 @@ private fun CardFichaCorrida(
     aoDuplicar: () -> Unit,
     aoExcluir: () -> Unit
 ) {
-
     var menu by remember {
         mutableStateOf(false)
     }
@@ -505,13 +578,11 @@ private fun CardFichaCorrida(
     }
 
     CardApp {
-
         Row(
             verticalAlignment = Alignment.CenterVertically
         ) {
-
             Surface(
-                color = LilasPrincipal,
+                color = AzulCorridaClaro,
                 shape = FormatoIcone
             ) {
                 Box(
@@ -521,7 +592,7 @@ private fun CardFichaCorrida(
                     Icon(
                         Icons.Outlined.DirectionsRun,
                         contentDescription = null,
-                        tint = RoxoPrincipal,
+                        tint = AzulCorrida,
                         modifier = Modifier.size(28.dp)
                     )
                 }
@@ -532,7 +603,6 @@ private fun CardFichaCorrida(
             Column(
                 modifier = Modifier.weight(1f)
             ) {
-
                 Text(
                     text = ficha.nome,
                     style = MaterialTheme.typography.titleMedium,
@@ -549,7 +619,6 @@ private fun CardFichaCorrida(
             }
 
             Box {
-
                 IconButton(
                     onClick = {
                         menu = true
@@ -558,32 +627,27 @@ private fun CardFichaCorrida(
                     Icon(
                         Icons.Outlined.MoreVert,
                         contentDescription = "Opções",
-                        tint = RoxoPrincipal
+                        tint = AzulCorrida
                     )
                 }
 
                 DropdownMenu(
                     expanded = menu,
-
                     onDismissRequest = {
                         menu = false
                     },
-
                     containerColor = FundoCard
                 ) {
-
                     DropdownMenuItem(
                         text = {
                             Text("Editar")
                         },
-
                         leadingIcon = {
                             Icon(
                                 Icons.Outlined.Edit,
                                 contentDescription = null
                             )
                         },
-
                         onClick = {
                             menu = false
                             aoEditar()
@@ -594,14 +658,12 @@ private fun CardFichaCorrida(
                         text = {
                             Text("Duplicar")
                         },
-
                         leadingIcon = {
                             Icon(
                                 Icons.Outlined.ContentCopy,
                                 contentDescription = null
                             )
                         },
-
                         onClick = {
                             menu = false
                             aoDuplicar()
@@ -609,7 +671,7 @@ private fun CardFichaCorrida(
                     )
 
                     HorizontalDivider(
-                        color = LilasBorda
+                        color = AzulCorridaBorda
                     )
 
                     DropdownMenuItem(
@@ -619,7 +681,6 @@ private fun CardFichaCorrida(
                                 color = VermelhoErro
                             )
                         },
-
                         leadingIcon = {
                             Icon(
                                 Icons.Outlined.DeleteOutline,
@@ -627,7 +688,6 @@ private fun CardFichaCorrida(
                                 tint = VermelhoErro
                             )
                         },
-
                         onClick = {
                             menu = false
                             aoExcluir()
@@ -643,7 +703,6 @@ private fun CardFichaCorrida(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-
             IndicadorCorrida(
                 titulo = "Tempo total",
                 valor = tempoCorrida(ficha.tempoTotal()),
@@ -657,19 +716,23 @@ private fun CardFichaCorrida(
             )
         }
 
+        Spacer(Modifier.height(14.dp))
+
+        GraficoCorrida(
+            intervalos = ficha.intervalos
+        )
+
         TextButton(
             onClick = {
                 expandido = !expandido
             }
         ) {
-
             Icon(
                 imageVector = if (expandido) {
                     Icons.Outlined.ExpandLess
                 } else {
                     Icons.Outlined.ExpandMore
                 },
-
                 contentDescription = null
             )
 
@@ -683,32 +746,64 @@ private fun CardFichaCorrida(
         }
 
         if (expandido) {
-
             ficha.intervalos.forEachIndexed { indice, item ->
-
-                LinhaResumoCorrida(
-                    titulo =
-                        "${indice + 1}. ${nomeTipoCorrida(item.tipo)}",
-
-                    valor = buildString {
-
-                        append(
-                            tempoCorrida(
-                                item.duracaoTotal() ?: 0
-                            )
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    color = corIntervaloCorrida(
+                        item.tipo
+                    ).copy(alpha = 0.20f),
+                    shape = FormatoCampo
+                ) {
+                    Row(
+                        modifier = Modifier.padding(12.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            imageVector = iconeIntervalo(item.tipo),
+                            contentDescription = null,
+                            tint = corTextoIntervaloCorrida(item.tipo),
+                            modifier = Modifier.size(20.dp)
                         )
 
-                        if (item.velocidade.isNotBlank()) {
-                            append(" · ${item.velocidade} km/h")
+                        Spacer(Modifier.width(10.dp))
+
+                        Column(
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Text(
+                                text = "${indice + 1}. ${nomeTipoCorrida(item.tipo)}",
+                                color = TextoPrincipal,
+                                style = MaterialTheme.typography.titleSmall
+                            )
+
+                            Text(
+                                text = buildString {
+                                    append(
+                                        tempoCorrida(
+                                            item.duracaoTotal() ?: 0
+                                        )
+                                    )
+
+                                    if (item.velocidade.isNotBlank()) {
+                                        append(" · ${item.velocidade} km/h")
+                                    }
+                                },
+                                color = corTextoIntervaloCorrida(
+                                    item.tipo
+                                ),
+                                style = MaterialTheme.typography.bodySmall
+                            )
                         }
                     }
-                )
+                }
+
+                Spacer(Modifier.height(6.dp))
             }
 
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(6.dp))
         }
 
-        BotaoPrincipal(
+        BotaoAzulCorrida(
             texto = "Registrar corrida",
             icone = Icons.Outlined.Edit,
             onClick = aoRegistrar
@@ -726,7 +821,6 @@ private fun FormularioCorrida(
     registro: Boolean,
     aoFechar: () -> Unit
 ) {
-
     var adicionar by remember {
         mutableStateOf(false)
     }
@@ -743,24 +837,48 @@ private fun FormularioCorrida(
 
     val completa = total > 0 && realizados == total
 
+    val tempoTotal = vm.intervalos.sumOf {
+        it.duracaoTotal() ?: 0
+    }
+
+    val tempoCorrendo = vm.intervalos
+        .filter {
+            it.tipo == "CORRIDA"
+        }
+        .sumOf {
+            it.duracaoTotal() ?: 0
+        }
+
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
             .imePadding(),
-
         verticalArrangement = Arrangement.spacedBy(14.dp),
-
         contentPadding = PaddingValues(
             bottom = 32.dp
         )
     ) {
-
-        // CABEÇALHO
-
         item {
             Row(
                 verticalAlignment = Alignment.CenterVertically
             ) {
+                Surface(
+                    color = AzulCorridaClaro,
+                    shape = FormatoIcone
+                ) {
+                    Box(
+                        modifier = Modifier.size(44.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            Icons.Outlined.DirectionsRun,
+                            contentDescription = null,
+                            tint = AzulCorrida
+                        )
+                    }
+                }
+
+                Spacer(Modifier.width(12.dp))
 
                 Text(
                     text = when {
@@ -768,7 +886,6 @@ private fun FormularioCorrida(
                         vm.fichaAtual != null -> "Editar corrida"
                         else -> "Nova corrida"
                     },
-
                     modifier = Modifier.weight(1f),
                     style = MaterialTheme.typography.headlineSmall,
                     color = TextoPrincipal
@@ -781,17 +898,14 @@ private fun FormularioCorrida(
                     Icon(
                         Icons.Outlined.Close,
                         contentDescription = "Fechar",
-                        tint = RoxoPrincipal
+                        tint = AzulCorrida
                     )
                 }
             }
         }
 
-        // IDENTIFICAÇÃO
-
         item {
             CardApp {
-
                 CampoCorrida(
                     valor = vm.nome,
                     titulo = "Nome do treino",
@@ -802,7 +916,6 @@ private fun FormularioCorrida(
                 )
 
                 if (registro) {
-
                     Spacer(Modifier.height(12.dp))
 
                     CampoCorrida(
@@ -817,21 +930,67 @@ private fun FormularioCorrida(
             }
         }
 
-        // RESUMO DO PLANEJAMENTO
+        item {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                IndicadorCorrida(
+                    titulo = "Tempo dos intervalos",
+                    valor = tempoCorrida(tempoTotal),
+                    modifier = Modifier.weight(1f)
+                )
+
+                IndicadorCorrida(
+                    titulo = "Correndo",
+                    valor = tempoCorrida(tempoCorrendo),
+                    modifier = Modifier.weight(1f)
+                )
+            }
+        }
 
         item {
+            GraficoCorrida(
+                intervalos = vm.intervalos
+            )
+        }
 
-            if (registro) {
-
+        if (registro) {
+            item {
                 CardApp(
-                    corFundo = LilasPrincipal
+                    corFundo = AzulCorridaClaro
                 ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Text(
+                                text = "Progresso do treino",
+                                style = MaterialTheme.typography.titleMedium,
+                                color = AzulCorrida
+                            )
 
-                    Text(
-                        text = "$realizados de $total intervalos",
-                        style = MaterialTheme.typography.titleMedium,
-                        color = RoxoPrincipal
-                    )
+                            Spacer(Modifier.height(4.dp))
+
+                            Text(
+                                text = "$realizados de $total intervalos realizados",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = TextoSecundario
+                            )
+                        }
+
+                        Text(
+                            text = if (total > 0) {
+                                "${(realizados.toFloat() / total * 100).roundToInt()}%"
+                            } else {
+                                "0%"
+                            },
+                            style = MaterialTheme.typography.titleLarge,
+                            color = AzulCorrida
+                        )
+                    }
 
                     Spacer(Modifier.height(12.dp))
 
@@ -843,12 +1002,10 @@ private fun FormularioCorrida(
                                 0f
                             }
                         },
-
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(8.dp),
-
-                        color = RoxoPrincipal,
+                        color = AzulCorrida,
                         trackColor = FundoCard
                     )
 
@@ -856,12 +1013,10 @@ private fun FormularioCorrida(
 
                     TextButton(
                         enabled = !vm.salvando && total > 0,
-
                         onClick = {
                             vm.marcarTodos(!completa)
                         }
                     ) {
-
                         Icon(
                             Icons.Outlined.DoneAll,
                             contentDescription = null
@@ -878,38 +1033,6 @@ private fun FormularioCorrida(
                         )
                     }
                 }
-
-            } else {
-
-                val tempoTotal = vm.intervalos.sumOf {
-                    it.duracaoTotal() ?: 0
-                }
-
-                val tempoCorrendo = vm.intervalos
-                    .filter {
-                        it.tipo == "CORRIDA"
-                    }
-                    .sumOf {
-                        it.duracaoTotal() ?: 0
-                    }
-
-                Row(
-                    horizontalArrangement =
-                        Arrangement.spacedBy(10.dp)
-                ) {
-
-                    IndicadorCorrida(
-                        titulo = "Tempo total",
-                        valor = tempoCorrida(tempoTotal),
-                        modifier = Modifier.weight(1f)
-                    )
-
-                    IndicadorCorrida(
-                        titulo = "Correndo",
-                        valor = tempoCorrida(tempoCorrendo),
-                        modifier = Modifier.weight(1f)
-                    )
-                }
             }
         }
 
@@ -919,7 +1042,16 @@ private fun FormularioCorrida(
             )
         }
 
-        // INTERVALOS
+        if (vm.intervalos.isEmpty()) {
+            item {
+                EstadoVazio(
+                    titulo = "Nenhum intervalo",
+                    descricao =
+                        "Adicione os intervalos da sua corrida.",
+                    icone = Icons.Outlined.Timer
+                )
+            }
+        }
 
         itemsIndexed(
             items = vm.intervalos,
@@ -927,50 +1059,38 @@ private fun FormularioCorrida(
                 item.id
             }
         ) { indice, item ->
-
             CardIntervaloCorrida(
                 item = item,
                 indice = indice,
                 total = total,
                 registro = registro,
-
                 aoAlterar = vm::atualizarIntervalo,
-
                 aoRemover = {
                     vm.removerIntervalo(item.id)
                 },
-
                 aoDuplicar = {
                     vm.duplicarIntervalo(indice)
                 },
-
                 aoSubir = {
                     vm.moverIntervalo(indice, -1)
                 },
-
                 aoDescer = {
                     vm.moverIntervalo(indice, 1)
                 }
             )
         }
 
-        // ADICIONAR INTERVALO
-
         item {
             OutlinedButton(
                 enabled = !vm.salvando,
-
                 onClick = {
                     adicionar = true
                 },
-
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(min = 52.dp),
-
                 shape = FormatoBotao
             ) {
-
                 Icon(
                     Icons.Outlined.Add,
                     contentDescription = null
@@ -982,18 +1102,26 @@ private fun FormularioCorrida(
             }
         }
 
-        // INFORMAÇÕES DA CORRIDA REALIZADA
-
         if (registro) {
-
             item {
                 CardApp {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            Icons.Outlined.Straighten,
+                            contentDescription = null,
+                            tint = AzulCorrida
+                        )
 
-                    Text(
-                        text = "Distância da esteira",
-                        style = MaterialTheme.typography.titleMedium,
-                        color = TextoPrincipal
-                    )
+                        Spacer(Modifier.width(10.dp))
+
+                        Text(
+                            text = "Distância da esteira",
+                            style = MaterialTheme.typography.titleMedium,
+                            color = TextoPrincipal
+                        )
+                    }
 
                     Spacer(Modifier.height(12.dp))
 
@@ -1001,7 +1129,6 @@ private fun FormularioCorrida(
                         valor = vm.distanciaKm,
                         titulo = "Distância em km (opcional)",
                         teclado = KeyboardType.Decimal,
-
                         aoAlterar = {
                             vm.distanciaKm = it
                         }
@@ -1014,7 +1141,6 @@ private fun FormularioCorrida(
                             "Se deixar em branco, a distância " +
                                     "será estimada pelas velocidades " +
                                     "e tempos informados.",
-
                         style = MaterialTheme.typography.bodySmall,
                         color = TextoSecundario
                     )
@@ -1030,22 +1156,17 @@ private fun FormularioCorrida(
             }
         }
 
-        // SALVAR
-
         item {
-            BotaoPrincipal(
+            BotaoAzulCorrida(
                 texto = when {
                     vm.salvando -> "Salvando..."
                     !registro -> "Salvar ficha"
                     completa -> "Salvar corrida"
                     else -> "Salvar corrida incompleta"
                 },
-
                 habilitado =
                     !vm.salvando && (!registro || realizados > 0),
-
                 icone = Icons.Outlined.CheckCircle,
-
                 onClick = {
                     if (registro) {
                         confirmar = true
@@ -1057,44 +1178,60 @@ private fun FormularioCorrida(
         }
     }
 
-    // SELECIONAR TIPO
-
     if (adicionar) {
-
         AlertDialog(
             onDismissRequest = {
                 adicionar = false
             },
-
             containerColor = FundoCard,
             shape = FormatoModal,
-
             title = {
                 Text("Adicionar intervalo")
             },
-
             text = {
-                Column {
-
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
                     tiposCorrida.forEach { tipo ->
-
-                        TextButton(
-                            modifier = Modifier.fillMaxWidth(),
-
+                        Surface(
                             onClick = {
                                 vm.adicionarIntervalo(tipo)
                                 adicionar = false
-                            }
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                            color = corIntervaloCorrida(tipo)
+                                .copy(alpha = 0.25f),
+                            shape = FormatoCampo
                         ) {
-                            Text(
-                                nomeTipoCorrida(tipo),
-                                color = RoxoPrincipal
-                            )
+                            Row(
+                                modifier = Modifier.padding(14.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Icon(
+                                    imageVector = iconeIntervalo(tipo),
+                                    contentDescription = null,
+                                    tint = corTextoIntervaloCorrida(tipo)
+                                )
+
+                                Spacer(Modifier.width(12.dp))
+
+                                Text(
+                                    text = nomeTipoCorrida(tipo),
+                                    color = corTextoIntervaloCorrida(tipo),
+                                    modifier = Modifier.weight(1f),
+                                    style = MaterialTheme.typography.titleSmall
+                                )
+
+                                Icon(
+                                    Icons.Outlined.Add,
+                                    contentDescription = null,
+                                    tint = corTextoIntervaloCorrida(tipo)
+                                )
+                            }
                         }
                     }
                 }
             },
-
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -1107,26 +1244,20 @@ private fun FormularioCorrida(
         )
     }
 
-    // CONFIRMAÇÃO DO REGISTRO
-
     if (confirmar) {
-
         AlertDialog(
             onDismissRequest = {
                 confirmar = false
             },
-
             containerColor = FundoCard,
             shape = FormatoModal,
-
             icon = {
                 Icon(
                     Icons.Outlined.DirectionsRun,
                     contentDescription = null,
-                    tint = RoxoPrincipal
+                    tint = AzulCorrida
                 )
             },
-
             title = {
                 Text(
                     if (completa) {
@@ -1136,7 +1267,6 @@ private fun FormularioCorrida(
                     }
                 )
             },
-
             text = {
                 Text(
                     if (completa) {
@@ -1150,11 +1280,9 @@ private fun FormularioCorrida(
                     }
                 )
             },
-
             confirmButton = {
                 TextButton(
                     enabled = !vm.salvando,
-
                     onClick = {
                         confirmar = false
 
@@ -1166,7 +1294,6 @@ private fun FormularioCorrida(
                     Text("Salvar")
                 }
             },
-
             dismissButton = {
                 TextButton(
                     onClick = {
@@ -1196,7 +1323,6 @@ private fun CardIntervaloCorrida(
     aoSubir: () -> Unit,
     aoDescer: () -> Unit
 ) {
-
     var menuTipo by remember {
         mutableStateOf(false)
     }
@@ -1207,149 +1333,169 @@ private fun CardIntervaloCorrida(
         )
     }
 
+    val corIntervalo = corIntervaloCorrida(item.tipo)
+
+    val corTextoIntervalo =
+        corTextoIntervaloCorrida(item.tipo)
+
     CardApp {
-
-        Row(
+        Surface(
             modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
+            color = corIntervalo.copy(alpha = 0.23f),
+            shape = FormatoCampo
         ) {
-
-            if (registro) {
-
-                Checkbox(
-                    checked = item.realizado,
-
-                    onCheckedChange = {
-                        aoAlterar(
-                            item.copy(realizado = it)
+            Row(
+                modifier = Modifier.padding(
+                    horizontal = 10.dp,
+                    vertical = 8.dp
+                ),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                if (registro) {
+                    Checkbox(
+                        checked = item.realizado,
+                        onCheckedChange = {
+                            aoAlterar(
+                                item.copy(realizado = it)
+                            )
+                        },
+                        colors = CheckboxDefaults.colors(
+                            checkedColor = corTextoIntervalo,
+                            uncheckedColor = corTextoIntervalo
                         )
-                    },
-
-                    colors = CheckboxDefaults.colors(
-                        checkedColor = RoxoPrincipal
                     )
-                )
-
-            } else {
-
-                Surface(
-                    color = LilasPrincipal,
-                    shape = FormatoIcone
-                ) {
-                    Box(
-                        modifier = Modifier.size(36.dp),
-                        contentAlignment = Alignment.Center
+                } else {
+                    Surface(
+                        color = corIntervalo.copy(alpha = 0.55f),
+                        shape = FormatoIcone
                     ) {
+                        Box(
+                            modifier = Modifier.size(36.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = "${indice + 1}",
+                                color = corTextoIntervalo,
+                                style = MaterialTheme.typography.titleMedium
+                            )
+                        }
+                    }
+
+                    Spacer(Modifier.width(10.dp))
+                }
+
+                Column(
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Text(
+                        text = "Intervalo ${indice + 1}",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = corTextoIntervalo
+                    )
+
+                    Spacer(Modifier.height(2.dp))
+
+                    Text(
+                        text = nomeTipoCorrida(item.tipo),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = corTextoIntervalo
+                    )
+
+                    val duracao = item.duracaoTotal()
+
+                    if (duracao != null) {
+                        Spacer(Modifier.height(3.dp))
+
                         Text(
-                            text = "${indice + 1}",
-                            color = RoxoPrincipal
+                            text = buildString {
+                                append(tempoCorrida(duracao))
+
+                                if (item.velocidade.isNotBlank()) {
+                                    append(" · ${item.velocidade} km/h")
+                                }
+                            },
+                            style = MaterialTheme.typography.bodySmall,
+                            color = corTextoIntervalo
                         )
                     }
                 }
 
-                Spacer(Modifier.width(10.dp))
-            }
-
-            Column(
-                modifier = Modifier.weight(1f)
-            ) {
-
-                Text(
-                    text = nomeTipoCorrida(item.tipo),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = TextoPrincipal
+                Icon(
+                    imageVector = iconeIntervalo(item.tipo),
+                    contentDescription = null,
+                    tint = corTextoIntervalo,
+                    modifier = Modifier.size(25.dp)
                 )
 
-                val duracao = item.duracaoTotal()
-
-                if (duracao != null) {
-
-                    Text(
-                        text = buildString {
-
-                            append(tempoCorrida(duracao))
-
-                            if (item.velocidade.isNotBlank()) {
-                                append(" · ${item.velocidade} km/h")
-                            }
+                IconButton(
+                    onClick = {
+                        expandido = !expandido
+                    }
+                ) {
+                    Icon(
+                        imageVector = if (expandido) {
+                            Icons.Outlined.ExpandLess
+                        } else {
+                            Icons.Outlined.ExpandMore
                         },
-
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = RoxoPrincipal
+                        contentDescription = "Detalhes",
+                        tint = corTextoIntervalo
                     )
                 }
-            }
-
-            IconButton(
-                onClick = {
-                    expandido = !expandido
-                }
-            ) {
-
-                Icon(
-                    imageVector = if (expandido) {
-                        Icons.Outlined.ExpandLess
-                    } else {
-                        Icons.Outlined.ExpandMore
-                    },
-
-                    contentDescription = "Detalhes",
-                    tint = RoxoPrincipal
-                )
             }
         }
 
         if (expandido) {
-
-            Spacer(Modifier.height(10.dp))
-
-            HorizontalDivider(
-                color = LilasBorda
-            )
-
             Spacer(Modifier.height(12.dp))
 
-            // VALORES PLANEJADOS
-
             if (registro && item.duracaoPlanejada != null) {
+                Surface(
+                    color = AzulCorridaClaro,
+                    shape = FormatoCampo,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(
+                        text = buildString {
+                            append("Planejado · ")
 
-                Text(
-                    text = buildString {
-
-                        append("Planejado · ")
-
-                        append(
-                            tempoCorrida(
-                                item.duracaoPlanejada
+                            append(
+                                tempoCorrida(
+                                    item.duracaoPlanejada
+                                )
                             )
-                        )
 
-                        item.velocidadePlanejada?.let {
-                            append(" · $it km/h")
-                        }
-                    },
-
-                    color = TextoSecundario,
-                    style = MaterialTheme.typography.bodySmall
-                )
+                            item.velocidadePlanejada?.let {
+                                append(" · $it km/h")
+                            }
+                        },
+                        modifier = Modifier.padding(10.dp),
+                        color = AzulCorrida,
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
 
                 Spacer(Modifier.height(12.dp))
             }
 
-            // TIPO DE INTERVALO
-
             if (!registro || item.duracaoPlanejada == null) {
-
                 Box {
-
                     OutlinedButton(
                         onClick = {
                             menuTipo = true
                         },
-
                         modifier = Modifier.fillMaxWidth(),
-                        shape = FormatoCampo
+                        shape = FormatoCampo,
+                        colors = ButtonDefaults.outlinedButtonColors(
+                            contentColor = corTextoIntervalo
+                        )
                     ) {
+                        Icon(
+                            imageVector = iconeIntervalo(item.tipo),
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp)
+                        )
+
+                        Spacer(Modifier.width(8.dp))
 
                         Text(nomeTipoCorrida(item.tipo))
 
@@ -1363,21 +1509,26 @@ private fun CardIntervaloCorrida(
 
                     DropdownMenu(
                         expanded = menuTipo,
-
                         onDismissRequest = {
                             menuTipo = false
                         },
-
                         containerColor = FundoCard
                     ) {
-
                         tiposCorrida.forEach { tipo ->
-
                             DropdownMenuItem(
                                 text = {
-                                    Text(nomeTipoCorrida(tipo))
+                                    Text(
+                                        text = nomeTipoCorrida(tipo),
+                                        color = corTextoIntervaloCorrida(tipo)
+                                    )
                                 },
-
+                                leadingIcon = {
+                                    Icon(
+                                        imageVector = iconeIntervalo(tipo),
+                                        contentDescription = null,
+                                        tint = corTextoIntervaloCorrida(tipo)
+                                    )
+                                },
                                 onClick = {
                                     aoAlterar(
                                         item.copy(tipo = tipo)
@@ -1393,18 +1544,14 @@ private fun CardIntervaloCorrida(
                 Spacer(Modifier.height(12.dp))
             }
 
-            // TEMPO DO INTERVALO
-
             Row(
-                horizontalArrangement =
-                    Arrangement.spacedBy(10.dp)
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-
                 CampoCorrida(
                     valor = item.minutos,
                     titulo = "Minutos",
                     modifier = Modifier.weight(1f),
-
+                    corDestaque = corTextoIntervalo,
                     aoAlterar = {
                         aoAlterar(
                             item.copy(minutos = it)
@@ -1416,7 +1563,7 @@ private fun CardIntervaloCorrida(
                     valor = item.segundos,
                     titulo = "Segundos",
                     modifier = Modifier.weight(1f),
-
+                    corDestaque = corTextoIntervalo,
                     aoAlterar = {
                         aoAlterar(
                             item.copy(segundos = it)
@@ -1427,14 +1574,12 @@ private fun CardIntervaloCorrida(
 
             Spacer(Modifier.height(12.dp))
 
-            // VELOCIDADE
-
             CampoCorrida(
                 valor = item.velocidade,
                 titulo = "Velocidade (km/h)",
                 teclado = KeyboardType.Decimal,
                 modifier = Modifier.fillMaxWidth(),
-
+                corDestaque = corTextoIntervalo,
                 aoAlterar = {
                     aoAlterar(
                         item.copy(velocidade = it)
@@ -1442,56 +1587,57 @@ private fun CardIntervaloCorrida(
                 }
             )
 
-            // RESTAURAR VALORES PLANEJADOS
-
             if (registro && item.duracaoPlanejada != null) {
-
                 TextButton(
                     onClick = {
-
                         val segundos = item.duracaoPlanejada
 
                         aoAlterar(
                             item.copy(
                                 minutos =
                                     (segundos / 60).toString(),
-
                                 segundos =
                                     (segundos % 60).toString(),
-
                                 velocidade =
                                     item.velocidadePlanejada
                                         ?.toString()
                                         .orEmpty(),
-
                                 realizado = true
                             )
                         )
                     }
                 ) {
-                    Text("Usar valores planejados")
+                    Text(
+                        text = "Usar valores planejados",
+                        color = corTextoIntervalo
+                    )
                 }
             }
 
-            // AÇÕES DO INTERVALO
-
             if (!registro || item.duracaoPlanejada == null) {
+                Spacer(Modifier.height(8.dp))
+
+                HorizontalDivider(
+                    color = corIntervalo.copy(alpha = 0.4f)
+                )
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-
                     horizontalArrangement = Arrangement.End
                 ) {
-
                     if (!registro) {
-
                         IconButton(
                             enabled = indice > 0,
                             onClick = aoSubir
                         ) {
                             Icon(
                                 Icons.Outlined.KeyboardArrowUp,
-                                contentDescription = "Mover para cima"
+                                contentDescription = "Mover para cima",
+                                tint = if (indice > 0) {
+                                    corTextoIntervalo
+                                } else {
+                                    TextoSecundario.copy(alpha = 0.35f)
+                                }
                             )
                         }
 
@@ -1501,7 +1647,12 @@ private fun CardIntervaloCorrida(
                         ) {
                             Icon(
                                 Icons.Outlined.KeyboardArrowDown,
-                                contentDescription = "Mover para baixo"
+                                contentDescription = "Mover para baixo",
+                                tint = if (indice < total - 1) {
+                                    corTextoIntervalo
+                                } else {
+                                    TextoSecundario.copy(alpha = 0.35f)
+                                }
                             )
                         }
 
@@ -1511,7 +1662,7 @@ private fun CardIntervaloCorrida(
                             Icon(
                                 Icons.Outlined.ContentCopy,
                                 contentDescription = "Duplicar",
-                                tint = RoxoPrincipal
+                                tint = corTextoIntervalo
                             )
                         }
                     }
@@ -1539,66 +1690,76 @@ private fun CardIntervaloCorrida(
 private fun ResumoRegistroCorrida(
     vm: CorridaViewModel
 ) {
-
-    val resumo = remember(
-        vm.intervalos,
-        vm.distanciaKm
-    ) {
-        vm.calcularResumo()
-    }
+    val resumo = vm.calcularResumo()
 
     CardApp {
+        Row(
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                Icons.Outlined.BarChart,
+                contentDescription = null,
+                tint = AzulCorrida
+            )
 
-        Text(
-            text = "Resumo da corrida",
-            style = MaterialTheme.typography.titleLarge,
-            color = TextoPrincipal
-        )
+            Spacer(Modifier.width(10.dp))
+
+            Text(
+                text = "Resumo da corrida",
+                style = MaterialTheme.typography.titleLarge,
+                color = TextoPrincipal
+            )
+        }
 
         Spacer(Modifier.height(16.dp))
 
         Row(
-            horizontalArrangement =
-                Arrangement.spacedBy(10.dp)
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-
             IndicadorCorrida(
                 titulo = "Tempo total",
-
                 valor = tempoCorrida(
                     resumo.tempoTotalSegundos
                 ),
-
                 modifier = Modifier.weight(1f)
             )
 
             IndicadorCorrida(
                 titulo = "Correndo",
-
                 valor = tempoCorrida(
                     resumo.tempoCorrendoSegundos
                 ),
-
                 modifier = Modifier.weight(1f)
             )
         }
 
         Spacer(Modifier.height(16.dp))
 
-        LinhaResumoCorrida(
-            "Aquecimento",
-            tempoCorrida(resumo.tempoAquecimentoSegundos)
+        LinhaTempoIntervalo(
+            tipo = "AQUECIMENTO",
+            titulo = "Aquecimento",
+            segundos = resumo.tempoAquecimentoSegundos
         )
 
-        LinhaResumoCorrida(
-            "Caminhando",
-            tempoCorrida(resumo.tempoCaminhandoSegundos)
+        LinhaTempoIntervalo(
+            tipo = "CAMINHADA",
+            titulo = "Caminhando",
+            segundos = resumo.tempoCaminhandoSegundos
         )
 
-        LinhaResumoCorrida(
-            "Desaceleração",
-            tempoCorrida(resumo.tempoDesaceleracaoSegundos)
+        LinhaTempoIntervalo(
+            tipo = "CORRIDA",
+            titulo = "Correndo",
+            segundos = resumo.tempoCorrendoSegundos
         )
+
+        LinhaTempoIntervalo(
+            tipo = "DESACELERACAO",
+            titulo = "Desaceleração",
+            segundos = resumo.tempoDesaceleracaoSegundos
+        )
+
+        Spacer(Modifier.height(8.dp))
 
         LinhaResumoCorrida(
             "Maior corrida contínua",
@@ -1607,7 +1768,7 @@ private fun ResumoRegistroCorrida(
 
         HorizontalDivider(
             modifier = Modifier.padding(vertical = 10.dp),
-            color = LilasBorda
+            color = AzulCorridaBorda
         )
 
         LinhaResumoCorrida(
@@ -1616,7 +1777,6 @@ private fun ResumoRegistroCorrida(
             } else {
                 "Distância informada"
             },
-
             valor = resumo.distanciaMetros?.let {
                 "${decimalCorrida(it / 1000)} km"
             } ?: "—"
@@ -1624,7 +1784,6 @@ private fun ResumoRegistroCorrida(
 
         LinhaResumoCorrida(
             "Velocidade média",
-
             resumo.velocidadeMediaKmh?.let {
                 "${decimalCorrida(it)} km/h"
             } ?: "—"
@@ -1632,7 +1791,6 @@ private fun ResumoRegistroCorrida(
 
         LinhaResumoCorrida(
             "Velocidade máxima",
-
             resumo.velocidadeMaximaKmh?.let {
                 "${decimalCorrida(it)} km/h"
             } ?: "—"
@@ -1644,16 +1802,65 @@ private fun ResumoRegistroCorrida(
         )
 
         resumo.paceSegundosKm?.let { pace ->
-
             val segundos = pace.roundToInt()
 
             LinhaResumoCorrida(
                 "Pace médio",
-
                 "${segundos / 60}:" +
                         "${(segundos % 60).toString().padStart(2, '0')} min/km"
             )
         }
+    }
+}
+
+// ============================================
+// TEMPO POR TIPO DE INTERVALO
+// ============================================
+
+@Composable
+private fun LinhaTempoIntervalo(
+    tipo: String,
+    titulo: String,
+    segundos: Int
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 5.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Surface(
+            color = corIntervaloCorrida(tipo)
+                .copy(alpha = 0.35f),
+            shape = FormatoIcone
+        ) {
+            Box(
+                modifier = Modifier.size(32.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = iconeIntervalo(tipo),
+                    contentDescription = null,
+                    tint = corTextoIntervaloCorrida(tipo),
+                    modifier = Modifier.size(18.dp)
+                )
+            }
+        }
+
+        Spacer(Modifier.width(10.dp))
+
+        Text(
+            text = titulo,
+            modifier = Modifier.weight(1f),
+            color = TextoSecundario,
+            style = MaterialTheme.typography.bodyMedium
+        )
+
+        Text(
+            text = tempoCorrida(segundos),
+            color = corTextoIntervaloCorrida(tipo),
+            style = MaterialTheme.typography.titleSmall
+        )
     }
 }
 
@@ -1665,21 +1872,30 @@ private fun ResumoRegistroCorrida(
 private fun AvaliacaoRegistroCorrida(
     vm: CorridaViewModel
 ) {
-
     CardApp {
+        Row(
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                Icons.Outlined.FavoriteBorder,
+                contentDescription = null,
+                tint = AzulCorrida
+            )
 
-        Text(
-            text = "Como foi a corrida?",
-            style = MaterialTheme.typography.titleLarge,
-            color = TextoPrincipal
-        )
+            Spacer(Modifier.width(10.dp))
+
+            Text(
+                text = "Como foi a corrida?",
+                style = MaterialTheme.typography.titleLarge,
+                color = TextoPrincipal
+            )
+        }
 
         Spacer(Modifier.height(16.dp))
 
         EscalaCorrida(
             titulo = "Esforço físico",
             valor = vm.esforcoFisico,
-
             alterar = {
                 vm.esforcoFisico = it
             }
@@ -1688,7 +1904,6 @@ private fun AvaliacaoRegistroCorrida(
         EscalaCorrida(
             titulo = "Esforço respiratório",
             valor = vm.esforcoRespiratorio,
-
             alterar = {
                 vm.esforcoRespiratorio = it
             }
@@ -1696,13 +1911,12 @@ private fun AvaliacaoRegistroCorrida(
 
         HorizontalDivider(
             modifier = Modifier.padding(vertical = 12.dp),
-            color = LilasBorda
+            color = AzulCorridaBorda
         )
 
         Row(
             verticalAlignment = Alignment.CenterVertically
         ) {
-
             Text(
                 text = "Registrar sintomas respiratórios",
                 modifier = Modifier.weight(1f),
@@ -1712,26 +1926,22 @@ private fun AvaliacaoRegistroCorrida(
 
             Switch(
                 checked = vm.registrarRespiracao,
-
                 onCheckedChange = {
                     vm.registrarRespiracao = it
                 },
-
                 colors = SwitchDefaults.colors(
-                    checkedTrackColor = RoxoPrincipal,
+                    checkedTrackColor = AzulCorrida,
                     checkedThumbColor = TextoBranco
                 )
             )
         }
 
         if (vm.registrarRespiracao) {
-
             Text(
                 text =
                     "Marque os sintomas que ocorreram " +
                             "durante o treino. Deixe todos desmarcados " +
                             "se não apresentou sintomas.",
-
                 color = TextoSecundario,
                 style = MaterialTheme.typography.bodySmall
             )
@@ -1776,22 +1986,25 @@ private fun AvaliacaoRegistroCorrida(
 
         OutlinedTextField(
             value = vm.observacoes,
-
             onValueChange = {
                 vm.observacoes = it
             },
-
             label = {
                 Text("Observações")
             },
-
             placeholder = {
                 Text("Como me senti durante a corrida?")
             },
-
             modifier = Modifier.fillMaxWidth(),
             minLines = 3,
-            shape = FormatoCampo
+            shape = FormatoCampo,
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedBorderColor = AzulCorrida,
+                unfocusedBorderColor = AzulCorridaBorda,
+                focusedContainerColor = FundoCard,
+                unfocusedContainerColor = FundoCard,
+                cursorColor = AzulCorrida
+            )
         )
     }
 }
@@ -1806,11 +2019,9 @@ private fun EscalaCorrida(
     valor: Int?,
     alterar: (Int?) -> Unit
 ) {
-
     Row(
         verticalAlignment = Alignment.CenterVertically
     ) {
-
         Text(
             text = titulo,
             modifier = Modifier.weight(1f),
@@ -1818,14 +2029,22 @@ private fun EscalaCorrida(
             color = TextoPrincipal
         )
 
-        Text(
-            text = valor?.let { "$it/10" } ?: "—",
-            color = RoxoPrincipal,
-            style = MaterialTheme.typography.titleMedium
-        )
+        Surface(
+            color = AzulCorridaClaro,
+            shape = FormatoCampo
+        ) {
+            Text(
+                text = valor?.let { "$it/10" } ?: "—",
+                modifier = Modifier.padding(
+                    horizontal = 12.dp,
+                    vertical = 6.dp
+                ),
+                color = AzulCorrida,
+                style = MaterialTheme.typography.titleMedium
+            )
+        }
 
         if (valor != null) {
-
             IconButton(
                 onClick = {
                     alterar(null)
@@ -1838,9 +2057,7 @@ private fun EscalaCorrida(
                     modifier = Modifier.size(18.dp)
                 )
             }
-
         } else {
-
             TextButton(
                 onClick = {
                     alterar(0)
@@ -1853,18 +2070,15 @@ private fun EscalaCorrida(
 
     Slider(
         value = (valor ?: 0).toFloat(),
-
         onValueChange = {
             alterar(it.roundToInt())
         },
-
         valueRange = 0f..10f,
         steps = 9,
-
         colors = SliderDefaults.colors(
-            thumbColor = RoxoPrincipal,
-            activeTrackColor = RoxoPrincipal,
-            inactiveTrackColor = LilasBorda
+            thumbColor = AzulCorrida,
+            activeTrackColor = AzulCorrida,
+            inactiveTrackColor = AzulCorridaBorda
         )
     )
 }
@@ -1879,17 +2093,14 @@ private fun OpcaoCorrida(
     marcado: Boolean,
     alterar: (Boolean) -> Unit
 ) {
-
     Row(
         verticalAlignment = Alignment.CenterVertically
     ) {
-
         Checkbox(
             checked = marcado,
             onCheckedChange = alterar,
-
             colors = CheckboxDefaults.colors(
-                checkedColor = RoxoPrincipal
+                checkedColor = AzulCorrida
             )
         )
 
@@ -1910,17 +2121,14 @@ private fun IndicadorCorrida(
     valor: String,
     modifier: Modifier = Modifier
 ) {
-
     Surface(
         modifier = modifier,
-        color = LilasPrincipal,
+        color = AzulCorridaClaro,
         shape = FormatoCampo
     ) {
-
         Column(
             modifier = Modifier.padding(14.dp)
         ) {
-
             Text(
                 text = titulo,
                 color = TextoSecundario,
@@ -1931,7 +2139,7 @@ private fun IndicadorCorrida(
 
             Text(
                 text = valor,
-                color = RoxoPrincipal,
+                color = AzulCorrida,
                 style = MaterialTheme.typography.titleLarge
             )
         }
@@ -1947,15 +2155,12 @@ private fun LinhaResumoCorrida(
     titulo: String,
     valor: String
 ) {
-
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .padding(vertical = 5.dp),
-
         verticalAlignment = Alignment.CenterVertically
     ) {
-
         Text(
             text = titulo,
             modifier = Modifier.weight(1f),
@@ -1967,7 +2172,7 @@ private fun LinhaResumoCorrida(
 
         Text(
             text = valor,
-            color = RoxoPrincipal,
+            color = AzulCorrida,
             style = MaterialTheme.typography.titleSmall
         )
     }
@@ -1983,32 +2188,28 @@ private fun CampoCorrida(
     titulo: String,
     modifier: Modifier = Modifier,
     teclado: KeyboardType = KeyboardType.Number,
+    corDestaque: Color = AzulCorrida,
     aoAlterar: (String) -> Unit
 ) {
-
     OutlinedTextField(
         value = valor,
         onValueChange = aoAlterar,
-
         modifier = modifier.fillMaxWidth(),
-
         label = {
             Text(titulo)
         },
-
         keyboardOptions = KeyboardOptions(
             keyboardType = teclado
         ),
-
         singleLine = true,
         shape = FormatoCampo,
-
         colors = OutlinedTextFieldDefaults.colors(
-            focusedBorderColor = RoxoPrincipal,
-            unfocusedBorderColor = LilasBorda,
+            focusedBorderColor = corDestaque,
+            unfocusedBorderColor = AzulCorridaBorda,
             focusedContainerColor = FundoCard,
             unfocusedContainerColor = FundoCard,
-            cursorColor = RoxoPrincipal
+            focusedLabelColor = corDestaque,
+            cursorColor = corDestaque
         )
     )
 }
