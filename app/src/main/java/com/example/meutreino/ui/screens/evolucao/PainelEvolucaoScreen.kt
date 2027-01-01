@@ -142,20 +142,31 @@ fun PainelEvolucaoScreen(
         mutableIntStateOf(30)
     }
 
+    var periodoRecordes by rememberSaveable {
+        mutableIntStateOf(0)
+    }
+
+    val periodoAtivo = if (aba == 9) {
+        periodoRecordes
+    } else {
+        periodo
+    }
+
     var abrirMedidas by rememberSaveable {
         mutableStateOf(false)
     }
 
     val abas = listOf(
-        "Geral",
-        "Musculação",
-        "Corrida",
-        "Yoga",
-        "Corpo",
-        "Recuperação",
-        "Bem-estar",
-        "Respiração",
-        "Correlações"
+        0 to "Geral",
+        9 to "Recordes",
+        1 to "Musculação",
+        2 to "Corrida",
+        3 to "Yoga",
+        4 to "Corpo",
+        5 to "Recuperação",
+        6 to "Bem-estar",
+        7 to "Respiração",
+        8 to "Correlações"
     )
 
     val periodos = listOf(
@@ -168,14 +179,14 @@ fun PainelEvolucaoScreen(
 
     val hoje = LocalDate.now()
 
-    val inicio = if (periodo == 0) {
+    val inicio = if (periodoAtivo == 0) {
 
         LocalDate.of(1900, 1, 1)
 
     } else {
 
         hoje.minusDays(
-            periodo.toLong() - 1
+            periodoAtivo.toLong() - 1
         )
     }
 
@@ -268,7 +279,7 @@ fun PainelEvolucaoScreen(
                     Arrangement.spacedBy(4.dp)
             ) {
 
-                abas.forEachIndexed { indice, nome ->
+                abas.forEach { (indice, nome) ->
 
                     val selecionada = aba == indice
 
@@ -332,10 +343,14 @@ fun PainelEvolucaoScreen(
 
                 FilterChip(
 
-                    selected = periodo == dias,
+                    selected = periodoAtivo == dias,
 
                     onClick = {
-                        periodo = dias
+                        if (aba == 9) {
+                            periodoRecordes = dias
+                        } else {
+                            periodo = dias
+                        }
                     },
 
                     label = {
@@ -358,7 +373,7 @@ fun PainelEvolucaoScreen(
         Spacer(Modifier.height(4.dp))
 
         Text(
-            text = if (periodo == 0) {
+            text = if (periodoAtivo == 0) {
 
                 "Todo o histórico"
 
@@ -448,6 +463,12 @@ fun PainelEvolucaoScreen(
                     )
 
                     8 -> EstatisticasCorrelacoes(
+                        container,
+                        inicio,
+                        hoje
+                    )
+
+                    9 -> RecordesPessoaisScreen(
                         container,
                         inicio,
                         hoje
@@ -781,53 +802,8 @@ private fun EstatisticasMusculacao(
         it.dia
     }.toSortedMap()
 
-    val recorde = filtradas
-        .mapNotNull { it.kg }
-        .maxOrNull()
-
-    val unidade = if (
-        filtradas.first().tipo == "POR_HALTER"
-    ) {
-        "kg/halter"
-    } else {
-        "kg"
-    }
-
-    CardApp {
-
-        Text(
-            "Maior carga no período",
-
-            color = TextoSecundario
-        )
-
-        Spacer(Modifier.height(8.dp))
-
-        Text(
-            comUnidade(recorde, unidade),
-
-            style = MaterialTheme.typography.headlineMedium,
-
-            fontWeight = FontWeight.Bold,
-
-            color = RoxoPrincipal
-        )
-    }
-
-    GraficoBarrasEvolucao(
-
-        titulo = "Evolução da carga máxima",
-
-        pontos = porDia.mapNotNull { (data, lista) ->
-
-            lista.mapNotNull { it.kg }
-                .maxOrNull()
-                ?.let {
-                    pontoData(data, it)
-                }
-        },
-
-        unidade = unidade
+    ProgressoCargaEvolucao(
+        series = filtradas
     )
 
     GraficoBarrasEvolucao(
@@ -1005,75 +981,8 @@ private fun EstatisticasCorrida(
         )
     }
 
-    GraficoBarrasEvolucao(
-
-        titulo = "Tempo correndo por registro",
-
-        pontos = corridas.map {
-
-            pontoData(
-                it.data,
-                it.tempoCorrendo / 60.0
-            )
-        },
-
-        unidade = "min"
-    )
-
-    GraficoBarrasEvolucao(
-
-        titulo = "Maior intervalo de corrida",
-
-        pontos = corridas.mapNotNull { corrida ->
-
-            corrida.maiorIntervalo?.let {
-
-                pontoData(
-                    corrida.data,
-                    it / 60.0
-                )
-            }
-        },
-
-        unidade = "min"
-    )
-
-    GraficoBarrasEvolucao(
-
-        titulo = "Distância por registro",
-
-        pontos = corridas.mapNotNull { corrida ->
-
-            corrida.distanciaMetros?.let {
-
-                pontoData(
-                    corrida.data,
-                    it / 1000
-                )
-            }
-        },
-
-        unidade = "km"
-    )
-
-    GraficoBarrasEvolucao(
-
-        titulo = "Esforço respiratório",
-
-        pontos = corridas.mapNotNull { corrida ->
-
-            corrida.esforcoRespiratorio?.let {
-
-                pontoData(
-                    corrida.data,
-                    it.toDouble()
-                )
-            }
-        },
-
-        unidade = "/10",
-
-        limite = 10.0
+    ProgressoCorridaEvolucao(
+        corridas = corridas
     )
 
     NotaEstatistica(
@@ -1168,72 +1077,8 @@ private fun EstatisticasYoga(
         )
     )
 
-    GraficoBarrasEvolucao(
-
-        titulo = "Posturas por prática",
-
-        pontos = praticas.map {
-
-            pontoData(
-                it.data,
-                it.posturasConcluidas.toDouble()
-            )
-        }
-    )
-
-    val indicadores = listOf(
-        "Flexibilidade",
-        "Equilíbrio",
-        "Concentração",
-        "Relaxamento"
-    )
-
-    var indicador by remember {
-        mutableStateOf("Flexibilidade")
-    }
-
-    SeletorEvolucao(
-
-        titulo = "Indicador da prática",
-
-        selecionado = indicador,
-
-        opcoes = indicadores,
-
-        alterar = {
-            indicador = it
-        }
-    )
-
-    GraficoBarrasEvolucao(
-
-        titulo = indicador,
-
-        pontos = praticas.mapNotNull { pratica ->
-
-            val valor = when (indicador) {
-
-                "Flexibilidade" -> pratica.flexibilidade
-
-                "Equilíbrio" -> pratica.equilibrio
-
-                "Concentração" -> pratica.concentracao
-
-                else -> pratica.relaxamento
-            }
-
-            valor?.let {
-
-                pontoData(
-                    pratica.data,
-                    it.toDouble()
-                )
-            }
-        },
-
-        unidade = "/10",
-
-        limite = 10.0
+    ProgressoYogaEvolucao(
+        praticas = praticas
     )
 
     val dificuldades = posturas

@@ -268,7 +268,7 @@ fun HomeScreen(
     val fluxoMeta = remember(container, hoje) {
 
         container.progressoRepository
-            .observarMetaSemanal()
+            .observarMetaSemanal(hoje)
     }
 
     val fluxoFichas = remember(container) {
@@ -320,6 +320,22 @@ fun HomeScreen(
 
     var iniciando by remember {
         mutableStateOf(false)
+    }
+
+    var editandoMeta by rememberSaveable {
+        mutableStateOf(false)
+    }
+
+    var diasMetaSelecionados by rememberSaveable {
+        mutableIntStateOf(5)
+    }
+
+    var salvandoMeta by remember {
+        mutableStateOf(false)
+    }
+
+    var erroMeta by remember {
+        mutableStateOf<String?>(null)
     }
 
     var fichaSelecionada by remember {
@@ -507,7 +523,18 @@ fun HomeScreen(
 
                     objetivo = resumo?.objetivo,
 
-                    carregando = resumo == null
+                    carregando = resumo == null,
+
+                    aoEditar = {
+
+                        diasMetaSelecionados =
+                            (resumo?.objetivo ?: 5)
+                                .coerceIn(1, 7)
+
+                        erroMeta = null
+
+                        editandoMeta = true
+                    }
                 )
             }
 
@@ -712,6 +739,79 @@ fun HomeScreen(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .padding(16.dp)
+        )
+    }
+
+    if (editandoMeta) {
+
+        DialogEditarMetaSemanalHome(
+
+            dias = diasMetaSelecionados,
+
+            salvando = salvandoMeta,
+
+            erro = erroMeta,
+
+            aoAlterar = { quantidade ->
+
+                diasMetaSelecionados =
+                    quantidade.coerceIn(1, 7)
+
+                erroMeta = null
+            },
+
+            aoCancelar = {
+
+                if (!salvandoMeta) {
+
+                    editandoMeta = false
+
+                    erroMeta = null
+                }
+            },
+
+            aoSalvar = {
+
+                if (!salvandoMeta) {
+
+                    salvandoMeta = true
+
+                    erroMeta = null
+
+                    scope.launch {
+
+                        try {
+
+                            container.progressoRepository
+                                .alterarMetaSemanal(
+                                    diasMetaSelecionados
+                                )
+
+                            editandoMeta = false
+
+                            scope.launch {
+
+                                snackbar.showSnackbar(
+                                    "Meta semanal atualizada!"
+                                )
+                            }
+
+                        } catch (e: CancellationException) {
+
+                            throw e
+
+                        } catch (e: Exception) {
+
+                            erroMeta = e.message
+                                ?: "Não foi possível salvar a meta."
+
+                        } finally {
+
+                            salvandoMeta = false
+                        }
+                    }
+                }
+            }
         )
     }
 
@@ -1152,7 +1252,8 @@ private fun TituloHome(
 private fun CardMetaSemanalHome(
     diasTreinados: Int,
     objetivo: Int?,
-    carregando: Boolean
+    carregando: Boolean,
+    aoEditar: () -> Unit
 ) {
 
     val possuiMeta = objetivo != null && objetivo > 0
@@ -1204,7 +1305,7 @@ private fun CardMetaSemanalHome(
             .background(gradiente)
             .padding(
                 horizontal = 22.dp,
-                vertical = 24.dp
+                vertical = 16.dp
             )
 
     ) {
@@ -1300,6 +1401,37 @@ private fun CardMetaSemanalHome(
 
                     color = TextoPrincipal
                 )
+
+                TextButton(
+
+                    enabled = !carregando,
+
+                    onClick = aoEditar,
+
+                    contentPadding = PaddingValues(
+                        horizontal = 0.dp,
+                        vertical = 0.dp
+                    )
+
+                ) {
+
+                    Icon(
+
+                        Icons.Outlined.Edit,
+
+                        contentDescription = null,
+
+                        modifier = Modifier.size(16.dp)
+                    )
+
+                    Spacer(Modifier.width(4.dp))
+
+                    Text(
+                        "Editar meta",
+                        style = MaterialTheme
+                            .typography.labelMedium
+                    )
+                }
             }
 
             if (possuiMeta && !carregando) {
@@ -1348,6 +1480,276 @@ private fun CardMetaSemanalHome(
             }
         }
     }
+}
+
+// ============================================
+// EDITAR META SEMANAL
+// ============================================
+
+@Composable
+private fun DialogEditarMetaSemanalHome(
+
+    dias: Int,
+
+    salvando: Boolean,
+
+    erro: String?,
+
+    aoAlterar: (Int) -> Unit,
+
+    aoCancelar: () -> Unit,
+
+    aoSalvar: () -> Unit
+
+) {
+
+    AlertDialog(
+
+        onDismissRequest = {
+
+            if (!salvando) {
+
+                aoCancelar()
+            }
+        },
+
+        containerColor = FundoCard,
+
+        shape = FormatoModal,
+
+        icon = {
+
+            Icon(
+
+                Icons.Outlined.CalendarMonth,
+
+                contentDescription = null,
+
+                tint = RoxoPrincipal,
+
+                modifier = Modifier.size(32.dp)
+            )
+        },
+
+        title = {
+
+            Text(
+
+                "Meta semanal",
+
+                color = TextoPrincipal,
+
+                fontWeight = FontWeight.Bold
+            )
+        },
+
+        text = {
+
+            Column(
+
+                modifier = Modifier.fillMaxWidth(),
+
+                horizontalAlignment =
+                    Alignment.CenterHorizontally,
+
+                verticalArrangement =
+                    Arrangement.spacedBy(16.dp)
+
+            ) {
+
+                Text(
+
+                    "Quantos dias você quer treinar por semana?",
+
+                    style = MaterialTheme.typography.bodyMedium,
+
+                    color = TextoSecundario
+                )
+
+                Surface(
+
+                    modifier = Modifier.fillMaxWidth(),
+
+                    color = LilasPrincipal,
+
+                    shape = FormatoCard
+
+                ) {
+
+                    Row(
+
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(12.dp),
+
+                        verticalAlignment =
+                            Alignment.CenterVertically
+
+                    ) {
+
+                        OutlinedIconButton(
+
+                            enabled =
+                                !salvando && dias > 1,
+
+                            onClick = {
+
+                                aoAlterar(dias - 1)
+                            }
+
+                        ) {
+
+                            Icon(
+
+                                Icons.Outlined.Remove,
+
+                                contentDescription =
+                                    "Diminuir meta",
+
+                                tint = if (
+                                    !salvando && dias > 1
+                                ) {
+                                    RoxoPrincipal
+                                } else {
+                                    TextoDesabilitado
+                                }
+                            )
+                        }
+
+                        Column(
+
+                            modifier = Modifier.weight(1f),
+
+                            horizontalAlignment =
+                                Alignment.CenterHorizontally
+
+                        ) {
+
+                            Text(
+
+                                text = dias.toString(),
+
+                                style = MaterialTheme
+                                    .typography.displayMedium,
+
+                                fontWeight = FontWeight.ExtraBold,
+
+                                color = RoxoPrincipal
+                            )
+
+                            Text(
+
+                                text = if (dias == 1) {
+
+                                    "dia por semana"
+
+                                } else {
+
+                                    "dias por semana"
+                                },
+
+                                style = MaterialTheme
+                                    .typography.bodySmall,
+
+                                color = TextoSecundario
+                            )
+                        }
+
+                        OutlinedIconButton(
+
+                            enabled =
+                                !salvando && dias < 7,
+
+                            onClick = {
+
+                                aoAlterar(dias + 1)
+                            }
+
+                        ) {
+
+                            Icon(
+
+                                Icons.Outlined.Add,
+
+                                contentDescription =
+                                    "Aumentar meta",
+
+                                tint = if (
+                                    !salvando && dias < 7
+                                ) {
+                                    RoxoPrincipal
+                                } else {
+                                    TextoDesabilitado
+                                }
+                            )
+                        }
+                    }
+                }
+
+                Text(
+
+                    "Cada dia com pelo menos um treino concluído " +
+                            "conta uma vez. Você pode alterar sua meta " +
+                            "quando quiser.",
+
+                    style = MaterialTheme.typography.bodySmall,
+
+                    color = TextoSecundario
+                )
+
+                erro?.let {
+
+                    Text(
+
+                        text = it,
+
+                        style = MaterialTheme
+                            .typography.bodySmall,
+
+                        color = VermelhoErro
+                    )
+                }
+            }
+        },
+
+        confirmButton = {
+
+            TextButton(
+
+                enabled = !salvando,
+
+                onClick = aoSalvar
+
+            ) {
+
+                Text(
+
+                    if (salvando) {
+
+                        "Salvando..."
+
+                    } else {
+
+                        "Salvar meta"
+                    }
+                )
+            }
+        },
+
+        dismissButton = {
+
+            TextButton(
+
+                enabled = !salvando,
+
+                onClick = aoCancelar
+
+            ) {
+
+                Text("Cancelar")
+            }
+        }
+    )
 }
 
 // ============================================

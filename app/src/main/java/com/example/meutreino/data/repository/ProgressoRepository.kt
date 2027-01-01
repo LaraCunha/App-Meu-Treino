@@ -1,5 +1,7 @@
 package com.example.meutreino.data.repository
 
+import androidx.room.withTransaction
+
 import com.example.meutreino.data.local.database.AppDatabase
 import com.example.meutreino.data.local.entity.MedidaCorporal
 import com.example.meutreino.data.local.entity.Meta
@@ -12,7 +14,7 @@ import java.time.DayOfWeek
 import java.time.LocalDate
 
 class ProgressoRepository(
-    database: AppDatabase
+    private val database: AppDatabase
 ) {
 
     private val medidaDao = database.medidaCorporalDao()
@@ -268,6 +270,59 @@ class ProgressoRepository(
     // META SEMANAL
     // ========================================
 
+    suspend fun alterarMetaSemanal(
+        dias: Int
+    ) {
+
+        require(dias in 1..7) {
+            "Escolha de 1 a 7 dias por semana."
+        }
+
+        val hoje = LocalDate.now()
+
+        val titulo = if (dias == 1) {
+            "Treinar 1 dia por semana"
+        } else {
+            "Treinar $dias dias por semana"
+        }
+
+        database.withTransaction {
+
+            val existente = metaDao.buscarMetaSemanalAtiva(
+                hoje
+            )
+
+            if (existente == null) {
+
+                metaDao.inserirMeta(
+                    Meta(
+                        titulo = titulo,
+                        tipo = "FREQUENCIA_SEMANAL",
+                        modalidade = "GERAL",
+                        valorObjetivo = dias.toDouble(),
+                        unidade = "dias",
+                        dataInicio = hoje.with(DayOfWeek.MONDAY)
+                    )
+                )
+
+            } else {
+
+                check(
+                    metaDao.atualizarMeta(
+                        existente.copy(
+                            titulo = titulo,
+                            valorObjetivo = dias.toDouble(),
+                            unidade = "dias",
+                            dataLimite = null
+                        )
+                    ) == 1
+                ) {
+                    "Não foi possível atualizar a meta semanal."
+                }
+            }
+        }
+    }
+
     fun observarMetaSemanal(
         data: LocalDate = LocalDate.now()
     ): Flow<ResumoMetaSemanal> {
@@ -295,7 +350,12 @@ class ProgressoRepository(
                         it.dataLimite?.isBefore(data) != true
             }
 
-            val objetivo = meta?.valorObjetivo?.toInt()
+            val objetivo = meta?.valorObjetivo
+                ?.takeIf {
+                    it in 1.0..7.0 && it % 1.0 == 0.0
+                }
+                ?.toInt()
+                ?: 5
 
             ResumoMetaSemanal(
                 diasTreinados = dias,

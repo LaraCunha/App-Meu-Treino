@@ -109,6 +109,23 @@ interface MetaDao {
         tipo: String
     ): Flow<List<Meta>>
 
+    // Meta geral válida na data atual, para edição sem duplicar registros.
+
+    @Query("""
+        SELECT *
+        FROM metas
+        WHERE tipo = 'FREQUENCIA_SEMANAL'
+        AND modalidade = 'GERAL'
+        AND status = 'ATIVA'
+        AND dataInicio <= :data
+        AND (dataLimite IS NULL OR dataLimite >= :data)
+        ORDER BY dataInicio DESC, id DESC
+        LIMIT 1
+    """)
+    suspend fun buscarMetaSemanalAtiva(
+        data: LocalDate
+    ): Meta?
+
     @Query("""
         SELECT *
         FROM metas

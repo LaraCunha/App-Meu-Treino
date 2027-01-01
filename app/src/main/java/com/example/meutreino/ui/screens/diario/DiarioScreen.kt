@@ -174,14 +174,50 @@ fun DiarioScreen() {
             initialValue = emptyList()
         )
 
-    val lista = remember(
+    // DIA SELECIONADO NO CALENDÁRIO
+
+    var diaSelecionadoIso by
+    androidx.compose.runtime.saveable.rememberSaveable(
+        vm.mesSelecionado.toString(),
+        vm.todosOsMeses
+    ) {
+        mutableStateOf<String?>(null)
+    }
+
+    val diaSelecionado =
+        diaSelecionadoIso?.let {
+            LocalDate.parse(it)
+        }
+
+    // FILTRAGEM
+
+    val listaPeriodo = remember(
+
         historico,
         vm.mesSelecionado,
         vm.modalidade,
         vm.todosOsMeses
+
     ) {
 
         vm.filtrarHistorico(historico)
+    }
+
+    val lista = remember(
+        listaPeriodo,
+        diaSelecionado
+    ) {
+
+        if (diaSelecionado == null) {
+
+            listaPeriodo
+
+        } else {
+
+            listaPeriodo.filter {
+                it.dia == diaSelecionado
+            }
+        }
     }
 
     val agrupados = remember(lista) {
@@ -216,9 +252,11 @@ fun DiarioScreen() {
     }
 
     LaunchedEffect(
+
         vm.modalidade,
         vm.mesSelecionado,
         vm.todosOsMeses
+
     ) {
 
         estadoLista.scrollToItem(0)
@@ -235,6 +273,7 @@ fun DiarioScreen() {
             state = estadoLista,
 
             contentPadding = PaddingValues(
+
                 start = 20.dp,
                 end = 20.dp,
                 top = 20.dp,
@@ -243,20 +282,74 @@ fun DiarioScreen() {
 
             verticalArrangement =
                 Arrangement.spacedBy(14.dp)
+
         ) {
 
             item {
 
                 CabecalhoApp(
+
                     titulo = "Diário",
+
                     icone = Icons.Outlined.MenuBook
                 )
             }
 
+            // NOVO CALENDÁRIO
+
+            item {
+
+                CalendarioDiario(
+
+                    vm = vm,
+
+                    historico = historico,
+
+                    diaSelecionado = diaSelecionado,
+
+                    aoSelecionarDia = { data ->
+
+                        diaSelecionadoIso =
+                            data?.toString()
+
+                        vm.sessaoExpandida?.let {
+
+                            vm.alternarDetalhes(it)
+                        }
+                    }
+                )
+            }
+
+            // FILTRO POR MODALIDADE
+
+            item {
+
+                FiltrosDiario(vm)
+            }
+
+            // RESUMO
+
+            item {
+
+                ResumoDiario(lista)
+            }
+
+            // HISTÓRICO
+
             item {
 
                 Text(
-                    text = "Meu histórico",
+
+                    text = if (
+                        diaSelecionado == null
+                    ) {
+
+                        "Meu histórico"
+
+                    } else {
+
+                        "Treinos do dia"
+                    },
 
                     style = MaterialTheme
                         .typography.headlineSmall,
@@ -265,31 +358,9 @@ fun DiarioScreen() {
 
                     fontWeight = FontWeight.Bold
                 )
-
-                Spacer(Modifier.height(4.dp))
-
-                Text(
-                    text =
-                        "Seus treinos, práticas e recuperação muscular.",
-
-                    style = MaterialTheme
-                        .typography.bodyMedium,
-
-                    color = TextoSecundario
-                )
             }
 
-            item {
-                SeletorMesDiario(vm)
-            }
-
-            item {
-                FiltrosDiario(vm)
-            }
-
-            item {
-                ResumoDiario(lista)
-            }
+            // ESTADO VAZIO
 
             if (lista.isEmpty()) {
 
@@ -299,13 +370,22 @@ fun DiarioScreen() {
 
                         titulo = "Nenhum treino encontrado",
 
-                        descricao = if (historico.isEmpty()) {
+                        descricao = when {
 
-                            "Seus treinos finalizados aparecerão aqui."
+                            diaSelecionado != null ->
 
-                        } else {
+                                "Não há treinos para esta data " +
+                                        "e modalidade."
 
-                            "Experimente outro mês ou modalidade."
+                            historico.isEmpty() ->
+
+                                "Seus treinos finalizados " +
+                                        "aparecerão aqui."
+
+                            else ->
+
+                                "Experimente outro mês " +
+                                        "ou modalidade."
                         },
 
                         icone = Icons.Outlined.History
@@ -313,9 +393,7 @@ fun DiarioScreen() {
                 }
             }
 
-            // ====================================
             // TREINOS AGRUPADOS POR DATA
-            // ====================================
 
             agrupados.forEach { (data, treinos) ->
 
@@ -324,8 +402,11 @@ fun DiarioScreen() {
                 ) {
 
                     CabecalhoDia(
+
                         data = data,
+
                         quantidade = treinos.size,
+
                         mostrarAno = vm.todosOsMeses
                     )
                 }
@@ -353,6 +434,7 @@ fun DiarioScreen() {
 
                         detalhes = vm.detalhes
                             ?.takeIf {
+
                                 it.sessaoId ==
                                         treino.sessao.id
                             },
@@ -367,15 +449,14 @@ fun DiarioScreen() {
                         },
 
                         aoExcluir = {
+
                             treinoParaExcluir = treino
                         }
                     )
                 }
             }
 
-            // ====================================
             // AVALIAÇÕES PRESERVADAS
-            // ====================================
 
             if (preservados.isNotEmpty()) {
 
@@ -384,23 +465,29 @@ fun DiarioScreen() {
                     OutlinedButton(
 
                         onClick = {
+
                             mostrarPreservados =
                                 !mostrarPreservados
                         },
 
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier =
+                            Modifier.fillMaxWidth(),
 
                         shape = FormatoBotao
+
                     ) {
 
                         Icon(
+
                             Icons.Outlined.History,
+
                             contentDescription = null
                         )
 
                         Spacer(Modifier.width(8.dp))
 
                         Text(
+
                             "Avaliações de treinos excluídos " +
                                     "(${preservados.size})"
                         )
@@ -410,16 +497,19 @@ fun DiarioScreen() {
                 if (mostrarPreservados) {
 
                     items(
+
                         items = preservados,
 
                         key = {
                             "preservado_${it.id}"
                         }
+
                     ) { registro ->
 
                         CardApp {
 
                             Text(
+
                                 text = registro.titulo,
 
                                 style = MaterialTheme
@@ -431,13 +521,16 @@ fun DiarioScreen() {
                             Spacer(Modifier.height(5.dp))
 
                             Text(
+
                                 text =
                                     "Treino de " +
-                                            registro.diaTreino.format(
-                                                DateTimeFormatter.ofPattern(
-                                                    "dd/MM/yyyy"
-                                                )
-                                            ),
+                                            registro.diaTreino
+                                                .format(
+                                                    DateTimeFormatter
+                                                        .ofPattern(
+                                                            "dd/MM/yyyy"
+                                                        )
+                                                ),
 
                                 color = TextoSecundario,
 
@@ -448,14 +541,18 @@ fun DiarioScreen() {
                             Spacer(Modifier.height(10.dp))
 
                             LinhaDiario(
+
                                 registro.musculo,
+
                                 "${registro.intensidade}/10"
                             )
 
                             LinhaDiario(
+
                                 "Avaliação",
 
                                 registro.data.format(
+
                                     DateTimeFormatter.ofPattern(
                                         "dd/MM/yyyy"
                                     )
@@ -467,7 +564,9 @@ fun DiarioScreen() {
                                 Spacer(Modifier.height(8.dp))
 
                                 ObservacaoDiario(
+
                                     "Observações",
+
                                     it
                                 )
                             }
@@ -487,6 +586,8 @@ fun DiarioScreen() {
         )
     }
 
+    // CONFIRMAÇÃO DE EXCLUSÃO
+
     treinoParaExcluir?.let { treino ->
 
         ConfirmacaoExcluirTreino(
@@ -505,10 +606,13 @@ fun DiarioScreen() {
             },
 
             cancelar = {
+
                 treinoParaExcluir = null
             }
         )
     }
+
+    // TRATAMENTO DE ERROS
 
     vm.erro?.let { mensagem ->
 
@@ -521,17 +625,21 @@ fun DiarioScreen() {
             shape = FormatoModal,
 
             title = {
+
                 Text("Ops!")
             },
 
             text = {
+
                 Text(mensagem)
             },
 
             confirmButton = {
 
                 TextButton(
+
                     onClick = vm::limparErro
+
                 ) {
 
                     Text("Entendi")

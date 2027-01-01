@@ -45,6 +45,16 @@ data class PosturaEstatistica(
     val desconforto: Int?
 )
 
+
+data class IntervaloRecordeCorrida(
+    val corridaId: Long,
+    val ordem: Int,
+    val tipo: String,
+    val concluido: Boolean,
+    val duracaoSegundos: Int?,
+    val velocidadeKmh: Double?
+)
+
 // ============================================
 // DAO
 // ============================================
@@ -159,4 +169,36 @@ interface PainelEstatisticaDao {
         fim: LocalDate
 
     ): Flow<List<PosturaEstatistica>>
+
+    // ========================================
+    // INTERVALOS PARA RECORDES DE CORRIDA
+    // ========================================
+
+    @Query("""
+        SELECT
+            i.corridaId,
+            i.ordem,
+            i.tipo,
+            i.concluido,
+            i.duracaoSegundos,
+            i.velocidadeKmh
+        FROM intervalos_corrida i
+        INNER JOIN corridas c
+            ON c.id = i.corridaId
+        INNER JOIN sessoes_treino t
+            ON t.id = c.sessaoId
+        INNER JOIN diario d
+            ON d.id = t.diarioId
+        WHERE t.status IN (
+            'CONCLUIDO',
+            'INCOMPLETO',
+            'INTERROMPIDO'
+        )
+        AND d.data BETWEEN :inicio AND :fim
+        ORDER BY i.corridaId, i.ordem
+    """)
+    fun listarIntervalosRecordes(
+        inicio: LocalDate,
+        fim: LocalDate
+    ): Flow<List<IntervaloRecordeCorrida>>
 }
